@@ -268,9 +268,12 @@ function normalize(c){
     const l = legs[i];
     if (l.type === "PEDESTRIAN"){ if (prev) walk += l.dur; continue; }
     if (prev){
-      const planned = diffMin(l.depPlan, prev.arrPlan) - walk;
-      const real = diffMin(l.depReal, prev.arrReal) - walk;
-      transfers.push({at: l.from, afterIdx: legs.indexOf(prev), toIdx: i, walk, planned, real,
+      // total = Ankunft bis Abfahrt (inkl. Fußweg), real = Puffer nach dem Fußweg
+      const totalPlan = diffMin(l.depPlan, prev.arrPlan);
+      const total = diffMin(l.depReal, prev.arrReal);
+      const planned = totalPlan - walk;
+      const real = total - walk;
+      transfers.push({at: l.from, afterIdx: legs.indexOf(prev), toIdx: i, walk, planned, real, total, totalPlan,
         status: real < 0 ? "bad" : real < 2 ? "warn" : "ok"});
     }
     prev = l; walk = 0;
@@ -423,7 +426,7 @@ function legsHtml(c){
   return c.legs.map((l, i) => {
     const walk = l.type === "PEDESTRIAN";
     const t = c.transfers.find(x => x.toIdx === i);
-    const xfer = t ? `<div class="xfer"><span class="pill ${t.status}">Umstiegszeit ${t.real} min${t.real !== t.planned ? ` (geplant ${t.planned})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg vorher` : ""}</span></div>` : "";
+    const xfer = t ? `<div class="xfer"><span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}</span></div>` : "";
     const body = walk
       ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
       : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
