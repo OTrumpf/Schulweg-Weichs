@@ -15,17 +15,17 @@
 :root{
   --bg:#f3f5f2; --surface:#ffffff; --surface-2:#e9ede7; --fg:#172019; --muted:#5d6a60; --line:#d3dad1;
   --s2:#5f9e1f; --bus:#1d6e86; --walk:#8a958c;
-  --ok:#2f7d32; --warn:#b36b00; --bad:#c62828; --accent:#5f9e1f; --ubahn:#0065ae; --tram:#d60f26; --tile-filter:none;
+  --ok:#2f7d32; --warn:#b36b00; --bad:#c62828; --accent:#5f9e1f; --ubahn:#0065ae; --tram:#d60f26; --tile-filter:none; --me:#1a73e8;
   --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#101512; --surface:#18201b; --surface-2:#222b25; --fg:#e7ede8; --muted:#9aa79d; --line:#2f3a33;
-  --s2:#86c24a; --bus:#4fb3cf; --walk:#7d8a80; --ok:#6cc070; --warn:#f0a646; --bad:#ff6b6b; --accent:#86c24a; --ubahn:#4d9be0; --tram:#ff5a6e; --tile-filter:brightness(.72) contrast(1.15) saturate(.8); color-scheme:dark}}
+  --s2:#86c24a; --bus:#4fb3cf; --walk:#7d8a80; --ok:#6cc070; --warn:#f0a646; --bad:#ff6b6b; --accent:#86c24a; --ubahn:#4d9be0; --tram:#ff5a6e; --tile-filter:brightness(.72) contrast(1.15) saturate(.8); --me:#4c9bff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#101512; --surface:#18201b; --surface-2:#222b25; --fg:#e7ede8; --muted:#9aa79d; --line:#2f3a33;
-  --s2:#86c24a; --bus:#4fb3cf; --walk:#7d8a80; --ok:#6cc070; --warn:#f0a646; --bad:#ff6b6b; --accent:#86c24a; --ubahn:#4d9be0; --tram:#ff5a6e; --tile-filter:brightness(.72) contrast(1.15) saturate(.8); color-scheme:dark}
+  --s2:#86c24a; --bus:#4fb3cf; --walk:#7d8a80; --ok:#6cc070; --warn:#f0a646; --bad:#ff6b6b; --accent:#86c24a; --ubahn:#4d9be0; --tram:#ff5a6e; --tile-filter:brightness(.72) contrast(1.15) saturate(.8); --me:#4c9bff; color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);font-variant-numeric:tabular-nums;
@@ -134,6 +134,11 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .maplegend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .maplegend b{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--fg);background:var(--surface);margin-right:5px;vertical-align:-1px}
 .mapnote{font-size:.8rem;color:var(--muted)}
+.locbtn{width:34px;height:34px;display:grid;place-items:center;background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:6px;cursor:pointer;color:#333;padding:0}
+.locbtn svg{width:18px;height:18px}
+.locbtn.on{color:var(--me)}
+.locbtn.wait svg{animation:spin 1s linear infinite}
+.maplegend s{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--me);border:2px solid #fff;box-shadow:0 0 0 1px var(--me);margin-right:5px;vertical-align:-1px;text-decoration:none}
 footer{color:var(--muted);font-size:.78rem;line-height:1.5}
 footer a{color:inherit}
 </style>
@@ -441,7 +446,7 @@ function mapHtml(role, c){
   const types = new Set(c.legs.map(l => l.type === "REGIONAL_BUS" ? "BUS" : l.type));
   const leg = MAP_TYPES.filter(([t]) => types.has(t)).map(([, n, v]) => `<span><i style="background:var(${v})"></i>${n}</span>`).join("");
   return `<div class="mapbox"><div class="map" data-key="${role}:${esc(c.sig)}" role="img" aria-label="Karte der Verbindung"></div>
-    <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>Fußweg</span>' : ""}<span><b></b>Umstieg</span></div></div>`;
+    <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>Fußweg</span>' : ""}<span><b></b>Umstieg</span><span><s></s>Mein Standort</span></div></div>`;
 }
 function drawConn(c, group){
   const bounds = [];
@@ -461,11 +466,61 @@ function drawConn(c, group){
     if (!v.fromLL) return;
     const t = c.transfers.find(x => c.legs[x.toIdx] === v);
     L.circleMarker(v.fromLL, {radius: 8, color: fg, weight: 3, fillColor: bg, fillOpacity: 1})
-      .bindTooltip(`Umstieg: ${v.line} ${fmt(v.depPlan)}${t ? ` (${t.total} min)` : ""}`, {permanent: true, direction: "auto", offset: [0, -8]}).addTo(group);
+      .bindTooltip(`Umstieg: ${v.line} ${fmt(v.depPlan)}${t ? ` (${t.total} min)` : ""}`, {direction: "top", offset: [0, -8]}).addTo(group);
   });
   if (last.toLL) L.circleMarker(last.toLL, {radius: 7, color: bg, weight: 3, fillColor: acc, fillOpacity: 1}).bindTooltip(`Ziel: ${last.to} ${fmt(last.arrPlan)}`).addTo(group);
   return bounds;
 }
+// ---------- GPS-Standort ----------
+const GEO = {pos: null, acc: 0, watchId: null, err: null};
+const GEO_KEY = "schulweg-geo";
+function geoAllowedBefore(){ try { return localStorage.getItem(GEO_KEY) === "1"; } catch(e){ return false; } }
+function startGeo(onFirst){
+  if (!("geolocation" in navigator)){ GEO.err = "Standort wird von diesem Browser nicht unterstützt."; updateGeo(); return; }
+  if (GEO.watchId != null){ if (onFirst && GEO.pos) onFirst(); return; }
+  let first = true;
+  setLocState("wait");
+  GEO.watchId = navigator.geolocation.watchPosition(p => {
+    GEO.pos = [p.coords.latitude, p.coords.longitude]; GEO.acc = p.coords.accuracy || 0; GEO.err = null;
+    try { localStorage.setItem(GEO_KEY, "1"); } catch(e){}
+    setLocState("on"); updateGeo();
+    if (first && onFirst){ first = false; onFirst(); }
+  }, e => {
+    GEO.err = e.code === 1 ? "Standortfreigabe abgelehnt. In iOS: Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites." : "Standort gerade nicht verfügbar.";
+    navigator.geolocation.clearWatch(GEO.watchId); GEO.watchId = null;
+    try { if (e.code === 1) localStorage.removeItem(GEO_KEY); } catch(x){}
+    setLocState("off"); updateGeo();
+  }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 20000});
+}
+function setLocState(st){ document.querySelectorAll(".locbtn").forEach(b => { b.classList.toggle("on", st === "on"); b.classList.toggle("wait", st === "wait"); }); }
+function updateGeo(){
+  for (const m of MAPS.values()) drawGeo(m);
+  document.querySelectorAll(".mapbox").forEach(box => {
+    let n = box.querySelector(".geoerr");
+    if (GEO.err){ if (!n){ n = document.createElement("div"); n.className = "mapnote geoerr"; box.appendChild(n); } n.textContent = GEO.err; }
+    else if (n) n.remove();
+  });
+}
+function drawGeo(m){
+  if (!m.geo) return;
+  m.geo.clearLayers();
+  if (!GEO.pos) return;
+  const me = tok("--me");
+  if (GEO.acc > 15) L.circle(GEO.pos, {radius: GEO.acc, color: me, weight: 1, opacity: .5, fillColor: me, fillOpacity: .12, interactive: false}).addTo(m.geo);
+  L.circleMarker(GEO.pos, {radius: 7, color: "#fff", weight: 3, fillColor: me, fillOpacity: 1}).bindTooltip("Mein Standort", {direction: "top", offset: [0, -8]}).addTo(m.geo);
+}
+const LocControl = () => {
+  const C = L.Control.extend({ options: {position: "topright"}, onAdd(map){
+    const b = L.DomUtil.create("button", "locbtn" + (GEO.pos ? " on" : ""));
+    b.type = "button"; b.title = "Mein Standort"; b.setAttribute("aria-label", "Mein Standort anzeigen");
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, "click", () => startGeo(() => map.setView(GEO.pos, Math.max(map.getZoom(), 15))));
+    return b;
+  }});
+  return new C();
+};
+
 function mountMaps(){
   const used = new Set();
   document.querySelectorAll(".map[data-key]").forEach(ph => {
@@ -481,7 +536,9 @@ function mountMaps(){
     else {
       const map = L.map(ph, {scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true, attributionControl: true});
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {subdomains: "abc", maxZoom: 18, attribution: "© OpenStreetMap-Mitwirkende"}).addTo(map);
-      m = {el: ph, map, group: L.layerGroup().addTo(map), fitted: false};
+      m = {el: ph, map, group: L.layerGroup().addTo(map), geo: L.layerGroup().addTo(map), fitted: false};
+      LocControl().addTo(map);
+      drawGeo(m);
       MAPS.set(key, m);
     }
     m.group.clearLayers();
@@ -676,6 +733,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 
 autoDefaults();
 syncButtons();
+if (geoAllowedBefore()) startGeo();
 load();
 setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
 // Countdown jede 20 s neu zeichnen, ohne neu zu laden
