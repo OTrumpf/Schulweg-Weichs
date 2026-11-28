@@ -700,11 +700,22 @@ function renderBoard(){
 }
 
 // ---------- Steuerung ----------
-function autoDefaults(){
-  const now = new Date();
+// Schultage (Mo–Fr): bis 10:00 "Zur Schule", danach "Nach Hause". Wochenende: 4:00–10:00 "Zur Schule".
+function autoDir(now = new Date()){
   const mins = now.getHours() * 60 + now.getMinutes();
-  state.dir = (mins >= 4 * 60 && mins < 10 * 60 + 30) ? "hin" : "rueck";
+  if (isWeekday(now)) return mins < 10 * 60 ? "hin" : "rueck";
+  return (mins >= 4 * 60 && mins < 10 * 60) ? "hin" : "rueck";
+}
+let manualChoice = false;   // nach einem Klick auf die Umschalter keine Automatik mehr
+function autoDefaults(){
+  state.dir = autoDir();
   state.when = "now";
+}
+function applyAuto(){
+  if (manualChoice || state.when !== "now") return false;
+  const d = autoDir();
+  if (d === state.dir) return false;
+  state.dir = d; switchView(); return true;
 }
 function switchView(){
   document.body.classList.add("stale");
@@ -714,6 +725,7 @@ function switchView(){
 }
 document.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => {
   if (state.dir === b.dataset.dir && !state.loading) return;
+  manualChoice = true;
   state.dir = b.dataset.dir;
   if (state.when === "start" && state.dir === "rueck") state.when = "end";
   if (state.when === "end" && state.dir === "hin") state.when = "start";
@@ -721,6 +733,7 @@ document.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click",
 }));
 document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click", () => {
   if (state.when === b.dataset.when && !state.loading) return;
+  manualChoice = true;
   state.when = b.dataset.when;
   if (state.when === "start") state.dir = "hin";
   if (state.when === "end") state.dir = "rueck";
@@ -729,13 +742,13 @@ document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click"
 $("reload").addEventListener("click", () => load());
 $("list").addEventListener("toggle", () => mountMaps(), true);
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (state.conns.length && !state.loading) render(false); }, 200); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !applyAuto()) load(); });
 
 autoDefaults();
 syncButtons();
 if (geoAllowedBefore()) startGeo();
 load();
-setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+setInterval(() => { if (!document.hidden && !applyAuto()) load(); }, REFRESH_MS);
 // Countdown jede 20 s neu zeichnen, ohne neu zu laden
 setInterval(() => { if (state.conns.length && !state.loading) render(false); }, 20000);
 })();
