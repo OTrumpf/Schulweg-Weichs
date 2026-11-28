@@ -55,6 +55,10 @@ static const Window WINDOWS[] = {
 };
 static const int N_WINDOWS = sizeof(WINDOWS) / sizeof(WINDOWS[0]);
 
+// Steht hier oben, weil PlatformIO/Arduino Funktionsprototypen an den
+// Anfang der .ino-Datei setzt.
+typedef void (*ConnFn)(const Conn &c, void *ctx);
+
 ESP8266WiFiMulti wifiMulti;
 ESP8266WebServer server(80);
 ESP8266HTTPUpdateServer updater;
@@ -126,8 +130,6 @@ static void setError(const char *msg) {
 // ---------------------------------------------------------------
 // MVG-Abfrage
 static int8_t mflnOk = -1;  // unterstützt der Server kleinere TLS-Puffer?
-
-typedef void (*ConnFn)(const Conn &c, void *ctx);
 
 static bool fetchRoutes(const Window &w, uint32_t at, ConnFn fn, void *ctx) {
   if (WiFi.status() != WL_CONNECTED) { setError("kein WLAN"); return false; }
