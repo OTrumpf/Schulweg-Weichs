@@ -82,6 +82,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .card summary::-webkit-details-marker{display:none}
 .card .times{font:700 1.35rem var(--f-display)}
 .card .meta{font-size:.85rem;color:var(--muted);text-align:right}
+.meta .ddate{font-weight:700;color:var(--fg);white-space:nowrap;margin-bottom:2px}
 .card .row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .legs{border-top:1px solid var(--line);padding:6px 14px 12px;display:flex;flex-direction:column}
 .leg{display:grid;grid-template-columns:76px 14px 1fr;gap:0 10px;min-width:0}
@@ -213,6 +214,10 @@ const state = { dir: null, when: "now", conns: [], board: [], loading: false, la
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = d => d.toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
 const fmtDay = d => d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"});
+const fmtShortDay = d => d.toLocaleDateString("de-DE", {weekday:"short", day:"numeric", month:"short"});
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+// Abfahrtsdatum nur zeigen, wenn die Fahrt nicht heute ist
+const dateHtml = (d, now = new Date()) => sameDay(d, now) ? "" : `<div class="ddate">${esc(fmtShortDay(d))}</div>`;
 const addMin = (d, m) => new Date(d.getTime() + m * 60000);
 const diffMin = (a, b) => Math.round((a - b) / 60000);
 const isWeekday = d => { const w = d.getDay(); return w >= 1 && w <= 5; };
@@ -590,7 +595,7 @@ function headHtml(c, ctx, isBest){
   const dDel = c.anyRt ? diffMin(c.depReal, c.depPlan) : 0;
   const aDel = c.anyRt ? diffMin(c.arrReal, c.arrPlan) : 0;
   return `<div class="times">${fmt(c.depPlan)}${dlyHtml(dDel, c.anyRt)} → ${fmt(c.arrPlan)}${dlyHtml(aDel, c.anyRt)}</div>
-      <div class="meta">${diffMin(c.arrReal, c.depReal)} min · ${Math.max(0, c.vehicles.length - 1)}× Umstieg</div>
+      <div class="meta">${dateHtml(c.depPlan)}${diffMin(c.arrReal, c.depReal)} min · ${Math.max(0, c.vehicles.length - 1)}× Umstieg</div>
       <div class="row2">${isBest ? '<span class="pill ok">Empfohlen</span>' : ""}<span class="pill ${st.cls}">${st.txt}</span>${c.legs.map(chip).join("")}<span class="sub">über ${esc(short(c.via))}</span></div>`;
 }
 function renderHero(c, ctx){
@@ -598,8 +603,7 @@ function renderHero(c, ctx){
   if (!c){ el.innerHTML = `<div class="tag">Beste Verbindung</div><div class="empty">Für diesen Zeitraum wurden keine Verbindungen gefunden.</div>`; return; }
   const mins = diffMin(c.depReal, new Date());
   let cd = "";
-  if (mins >= 0 && mins < 180) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
-  else if (mins >= 180) cd = ` · ${fmtDay(c.depReal)}`;
+  if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
   el.innerHTML = `<div class="tag">Beste Verbindung${cd}</div>
     <div class="card-head">${headHtml(c, ctx, false)}</div>
     <div class="legs">${legsHtml(c)}</div>
