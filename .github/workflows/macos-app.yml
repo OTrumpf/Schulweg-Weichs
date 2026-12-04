@@ -1,0 +1,30 @@
+name: macOS-App
+
+on:
+  push:
+    paths: ["macos-app/**", ".github/workflows/macos-app.yml"]
+  pull_request:
+    paths: ["macos-app/**", ".github/workflows/macos-app.yml"]
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: macos-app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift-Version
+        run: swift --version
+      - name: Bauen
+        run: swift build
+      - name: Tests
+        run: swift test
+      - name: App-Bundle bauen
+        run: ./scripts/make-app.sh
+      - name: App als Artefakt hochladen
+        run: ditto -c -k --keepParent "build/Schulweg Analyse.app" "build/Schulweg-Analyse.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Schulweg-Analyse-App
+          path: macos-app/build/Schulweg-Analyse.zip
