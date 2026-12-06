@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schulweg">
 <meta name="theme-color" content="#f3f5f2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>Schulweg Dachau–Weichs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -846,7 +849,7 @@ function showTab(t){
   mountMaps();
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
-const onToggle = e => { const d = e.target; if (d.dataset && d.dataset.xkey){ d.open ? OPEN_X.add(d.dataset.xkey) : OPEN_X.delete(d.dataset.xkey); } mountMaps(); };
+const onToggle = e => { const d = e.target; if (d.classList && d.classList.contains("card") && d.open) $("list").querySelectorAll("details.card[open]").forEach(o => { if (o !== d) o.open = false; }); if (d.dataset && d.dataset.xkey){ d.open ? OPEN_X.add(d.dataset.xkey) : OPEN_X.delete(d.dataset.xkey); } mountMaps(); };
 $("list").addEventListener("toggle", onToggle, true);
 $("hero").addEventListener("toggle", onToggle, true);
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (state.conns.length && !state.loading) render(false); }, 200); });
