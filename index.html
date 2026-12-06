@@ -148,6 +148,16 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .locbtn.on{color:var(--me)}
 .locbtn.wait svg{animation:spin 1s linear infinite}
 .maplegend s{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--me);border:2px solid #fff;box-shadow:0 0 0 1px var(--me);margin-right:5px;vertical-align:-1px;text-decoration:none}
+.tabs{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px;margin-top:4px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--fg);font:600 .9rem var(--f-body);padding:9px 4px;border-radius:8px;cursor:pointer;min-width:0}
+.tabs button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabpanel{display:flex;flex-direction:column;gap:22px}
+.tabpanel[hidden]{display:none}
+.hero .tagrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hero .nav{display:flex;gap:6px}
+.hero .nav button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 .85rem var(--f-body);padding:6px 12px;border-radius:8px;cursor:pointer}
+.hero .nav button:disabled{opacity:.4;cursor:default}
 footer{color:var(--muted);font-size:.78rem;line-height:1.5}
 footer a{color:inherit}
 </style>
@@ -174,25 +184,36 @@ footer a{color:inherit}
     <div class="status"><span class="dot load" id="dot"></span><span id="statusText">Lade Verbindungen …</span><span style="flex:1"></span><button class="icon" id="reload" type="button">Aktualisieren</button></div>
   </div>
 
-  <section class="hero" id="hero" aria-live="polite">
-    <div class="tag">Beste Verbindung</div>
-    <div class="empty">Verbindungen werden geladen …</div>
-  </section>
+  <div class="tabs" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" id="tabbtn-best" data-tab="best" aria-selected="true">Beste Verbindung</button>
+    <button type="button" role="tab" id="tabbtn-gantt" data-tab="gantt" aria-selected="false">Zeitplan</button>
+    <button type="button" role="tab" id="tabbtn-all" data-tab="all" aria-selected="false">Alle Verbindungen</button>
+  </div>
 
-  <section>
-    <h2 style="margin-bottom:8px">Alle Verbindungen im Zeitstrahl</h2>
-    <div class="gantt" id="gantt"><div class="empty">…</div></div>
-  </section>
+  <div class="tabpanel" id="tab-best" role="tabpanel" aria-labelledby="tabbtn-best">
+    <section class="hero" id="hero" aria-live="polite">
+      <div class="tag">Beste Verbindung</div>
+      <div class="empty">Verbindungen werden geladen …</div>
+    </section>
+  </div>
 
-  <section>
-    <h2 style="margin-bottom:8px">Verbindungen und Umstiege</h2>
-    <div class="list" id="list"></div>
-  </section>
+  <div class="tabpanel" id="tab-gantt" role="tabpanel" aria-labelledby="tabbtn-gantt" hidden>
+    <section>
+      <h2 style="margin-bottom:8px">Alle Verbindungen im Zeitstrahl</h2>
+      <div class="gantt" id="gantt"><div class="empty">…</div></div>
+    </section>
+  </div>
 
-  <section>
-    <h2 style="margin-bottom:8px" id="boardTitle">Live-Abfahrten</h2>
-    <div class="board" id="board"><div class="empty" style="padding:12px">…</div></div>
-  </section>
+  <div class="tabpanel" id="tab-all" role="tabpanel" aria-labelledby="tabbtn-all" hidden>
+    <section>
+      <h2 style="margin-bottom:8px">Verbindungen und Umstiege</h2>
+      <div class="list" id="list"></div>
+    </section>
+    <section>
+      <h2 style="margin-bottom:8px" id="boardTitle">Live-Abfahrten</h2>
+      <div class="board" id="board"><div class="empty" style="padding:12px">…</div></div>
+    </section>
+  </div>
 
   <footer>
     Daten: MVG/MVV-Fahrplanauskunft (www.mvg.de, inoffizielle Schnittstelle, nur für private Nutzung). Verspätungen sind Prognosen der Verkehrsunternehmen; ohne Echtzeitmeldung wird „Fahrplan“ angezeigt. Die Seite aktualisiert sich jede Minute, solange sie offen ist. Angaben ohne Gewähr, im Zweifel <a href="https://www.mvv-muenchen.de/" target="_blank" rel="noopener">mvv-muenchen.de</a> prüfen.
@@ -372,7 +393,7 @@ function plan(){
     q.push(routesUrl(from, to, earliest, false));
     q.push(routesUrl(from, to, addMin(earliest, 30), false));
     q.push(routesUrl(from, to, addMin(earliest, 70), false));
-    ctx = {mode:"end", day, end, earliest, now};
+    ctx = {mode:"end", day, end, earliest, regular: addMin(end, LEAVE_BUFFER), now};
   }
   return {q, ctx, from};
 }
@@ -406,6 +427,7 @@ async function load(){
     } catch(e){ board = null; }
     if (my !== loadSeq) return;
     const viewChanged = !state.ctx || state.ctx.mode !== ctx.mode || state.renderedDir !== state.dir;
+    if (viewChanged) state.pickSig = null;
     state.conns = conns; state.ctx = ctx; state.board = board; state.error = null; state.lastOk = new Date();
     state.loading = false;
     render(viewChanged);
@@ -431,6 +453,10 @@ function pickBest(conns, ctx){
     const cand = onTime.length ? onTime : pool.filter(c => c.arrReal <= ctx.latest);
     if (cand.length) return cand.reduce((a,b) => (b.depReal > a.depReal || (+b.depReal === +a.depReal && b.arrReal < a.arrReal)) ? b : a);
     return pool.reduce((a,b) => b.arrReal < a.arrReal ? b : a);
+  }
+  if (ctx.mode === "end"){   // beste Fahrt nach dem offiziellen Schulende
+    const reg = pool.filter(c => c.depReal >= ctx.regular);
+    if (reg.length) return reg.reduce((a,b) => (b.arrReal < a.arrReal || (+b.arrReal === +a.arrReal && b.depReal > a.depReal)) ? b : a);
   }
   return pool.reduce((a,b) => (b.arrReal < a.arrReal || (+b.arrReal === +a.arrReal && b.depReal > a.depReal)) ? b : a);
 }
@@ -566,7 +592,7 @@ function mountMaps(){
   const used = new Set();
   document.querySelectorAll(".map[data-key]").forEach(ph => {
     const det = ph.closest("details");
-    if (det && !det.open) return;
+    if ((det && !det.open) || !ph.offsetParent) return;
     const key = ph.dataset.key, sig = key.slice(key.indexOf(":") + 1);
     const c = state.conns.find(x => x.sig === sig);
     if (!c) return;
@@ -604,7 +630,11 @@ function render(viewChanged){
 
   const conns = state.conns;
   const best = pickBest(conns, ctx);
-  renderHero(best, ctx);
+  state.autoBest = best;
+  let sel = best;
+  if (state.pickSig){ const f = conns.find(c => c.sig === state.pickSig); if (f) sel = f; else state.pickSig = null; }
+  const si = sel ? conns.indexOf(sel) : -1;
+  renderHero(sel, ctx, {prev: si > 0, next: si >= 0 && si < conns.length - 1});
   renderGantt(conns, best, ctx, viewChanged);
   renderList(conns, best, ctx);
   renderBoard();
@@ -651,13 +681,14 @@ function headHtml(c, ctx, isBest){
       <div class="meta">${dateHtml(c.depPlan)}${diffMin(c.arrReal, c.depReal)} min · ${Math.max(0, c.vehicles.length - 1)}× Umstieg</div>
       <div class="row2">${isBest ? '<span class="pill ok">Empfohlen</span>' : ""}<span class="pill ${st.cls}">${st.txt}</span>${c.legs.map(chip).join("")}<span class="sub">über ${esc(short(c.via))}</span></div>`;
 }
-function renderHero(c, ctx){
+function renderHero(c, ctx, nav){
   const el = $("hero");
   if (!c){ el.innerHTML = `<div class="tag">Beste Verbindung</div><div class="empty">Für diesen Zeitraum wurden keine Verbindungen gefunden.</div>`; return; }
   const mins = diffMin(c.depReal, new Date());
   let cd = "";
   if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
-  el.innerHTML = `<div class="tag">Beste Verbindung${cd}</div>
+  const navHtml = `<div class="nav"><button type="button" data-nav="-1"${nav && nav.prev ? "" : " disabled"}>◀ Früher</button><button type="button" data-nav="1"${nav && nav.next ? "" : " disabled"}>Später ▶</button></div>`;
+  el.innerHTML = `<div class="tagrow"><div class="tag">Beste Verbindung${cd}</div>${navHtml}</div>
     <div class="card-head">${headHtml(c, ctx, false)}</div>
     <div class="legs">${legsHtml(c, "hero")}</div>
     ${mapHtml("hero", c)}`;
@@ -797,6 +828,24 @@ document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click"
   switchView();
 }));
 $("reload").addEventListener("click", () => load());
+$("hero").addEventListener("click", e => {
+  const b = e.target.closest("[data-nav]");
+  if (!b || b.disabled) return;
+  const cur = state.pickSig || (state.autoBest && state.autoBest.sig);
+  const i = state.conns.findIndex(c => c.sig === cur);
+  const n = state.conns[i + (+b.dataset.nav)];
+  if (!n) return;
+  state.pickSig = n.sig;
+  render(false);
+});
+function showTab(t){
+  state.tab = t;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  for (const k of ["best", "gantt", "all"]) $("tab-" + k).hidden = k !== t;
+  if (t === "gantt" && state.conns.length) renderGantt(state.conns, state.autoBest, state.ctx, true);
+  mountMaps();
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 const onToggle = e => { const d = e.target; if (d.dataset && d.dataset.xkey){ d.open ? OPEN_X.add(d.dataset.xkey) : OPEN_X.delete(d.dataset.xkey); } mountMaps(); };
 $("list").addEventListener("toggle", onToggle, true);
 $("hero").addEventListener("toggle", onToggle, true);
