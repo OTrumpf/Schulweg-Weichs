@@ -36,6 +36,7 @@ h1{font-size:1.75rem;line-height:1.1}
 h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .sub{color:var(--muted);font-size:.9rem}
+.plat{display:inline-block;white-space:nowrap}
 .seg{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:transparent;color:var(--fg);font:600 .9rem var(--f-body);padding:9px 6px;border-radius:8px;cursor:pointer;min-width:0}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
@@ -203,6 +204,7 @@ const STOPS = {
 const SCHOOL_START = {h:7, m:55};
 const SCHOOL_END = {h:12, m:45};
 const ARRIVE_BUFFER = 5;   // Minuten vor Schulbeginn ankommen
+const EARLIEST_HOME = {h:12, m:30};   // Fahrten schon ab 12:30 anzeigen, falls die Schule früher aus ist
 const LEAVE_BUFFER = 5;    // Minuten nach Schulende frühestens abfahren
 const TYPES = "SBAHN,REGIONAL_BUS,BUS,BAHN,UBAHN,TRAM,RUFTAXI";
 const REFRESH_MS = 60000;
@@ -350,7 +352,7 @@ function plan(){
   } else {
     const day = nextSchoolDay(now, SCHOOL_END.h, SCHOOL_END.m, 90);
     const end = atTime(day, SCHOOL_END.h, SCHOOL_END.m);
-    const earliest = addMin(end, LEAVE_BUFFER);
+    const earliest = atTime(day, EARLIEST_HOME.h, EARLIEST_HOME.m);
     q.push(routesUrl(from, to, earliest, false));
     q.push(routesUrl(from, to, addMin(earliest, 30), false));
     q.push(routesUrl(from, to, addMin(earliest, 70), false));
@@ -582,7 +584,7 @@ function legsHtml(c){
     const xfer = t ? `<div class="xfer"><span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}</span></div>` : "";
     const body = walk
       ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
-      : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
+      : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir plat">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
          <div class="chips">${chip(l)}<span class="dir">Richtung ${esc(l.dest)}</span> ${delayHtml(l.depPlan, l.depDelay, l.rt, l.cancelled)}</div>
          <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}</div>
          ${l.msgs.map(m => `<div class="note">⚠︎ ${esc(m)}</div>`).join("")}`;
@@ -699,7 +701,7 @@ function renderBoard(){
     state.board.map(d => {
       const p = new Date(d.plannedDepartureTime), r = new Date(d.realtimeDepartureTime || d.plannedDepartureTime);
       const del = d.realtime ? (d.delayInMinutes ?? 0) : null;
-      return `<tr><td>${timeHtml(p, r, del, d.realtime)}</td><td>${chip({type:d.transportType, line:d.label})}</td><td>${esc(d.destination)}${d.platform ? ` <span class="sub">Gl. ${esc(d.platform)}${d.platformChanged ? "!" : ""}</span>` : ""}</td><td class="r">${delayHtml(p, del, d.realtime, d.cancelled)}</td></tr>`;
+      return `<tr><td>${timeHtml(p, r, del, d.realtime)}</td><td>${chip({type:d.transportType, line:d.label})}</td><td>${esc(d.destination)}${d.platform ? ` <span class="sub plat">Gl. ${esc(d.platform)}${d.platformChanged ? "!" : ""}</span>` : ""}</td><td class="r">${delayHtml(p, del, d.realtime, d.cancelled)}</td></tr>`;
     }).join("") + `</tbody></table>`;
 }
 
