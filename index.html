@@ -95,6 +95,13 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .leg .stn{font-weight:600}
 .leg .dir{font-size:.85rem;color:var(--muted)}
 .xfer{margin:4px 0 4px 86px;font-size:.85rem}
+.xplan{margin:6px 0 0}
+.xplan>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 .82rem var(--f-body);color:var(--accent);padding:4px 0}
+.xplan>summary::-webkit-details-marker{display:none}
+.xplan>summary::after{content:"▾";transition:transform .15s}
+.xplan[open]>summary::after{transform:rotate(180deg)}
+.xsteps{margin:6px 0 0;padding:0;list-style:none;font-size:.85rem;display:flex;flex-direction:column;gap:3px}
+.xsteps .sub{font-size:.8rem}
 .note{font-size:.82rem;color:var(--warn);margin-top:2px}
 /* Abfahrten */
 .board{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -282,6 +289,15 @@ function decodePolyline(str){
 }
 function safeDecode(str){ try { return (typeof str === "string" && str.length > 3) ? decodePolyline(str) : null; } catch(e){ return null; } }
 
+function pathMeters(pts){
+  let m = 0;
+  for (let i = 1; i < pts.length; i++){
+    const [a, b] = pts[i-1], [c, d] = pts[i], R = 6371000, rad = Math.PI / 180;
+    const h = Math.sin((c-a)*rad/2)**2 + Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;
+    m += 2 * R * Math.asin(Math.sqrt(h));
+  }
+  return Math.round(m);
+}
 function normalize(c){
   const legs = c.parts.map(p => {
     const depPlan = new Date(p.from.plannedDeparture);
@@ -294,7 +310,7 @@ function normalize(c){
     (p.messages || []).forEach(m => { const t = m && (m.title || m.text || m.message); if (t) msgs.push(String(t)); });
     return {
       type: p.line.transportType, line: p.line.label, dest: p.line.destination,
-      from: p.from.name, to: p.to.name, platform: p.from.platform, platformChanged: !!p.from.platformChanged,
+      from: p.from.name, to: p.to.name, toPlatform: p.to.platform, platform: p.from.platform, platformChanged: !!p.from.platformChanged,
       depPlan, arrPlan, depDelay: dDel, arrDelay: aDel, rt, cancelled: !!p.isCancelled,
       depReal: addMin(depPlan, dDel || 0), arrReal: addMin(arrPlan, aDel || 0),
       dur: Math.max(1, diffMin(arrPlan, depPlan)), msgs: [...new Set(msgs)],
@@ -455,6 +471,24 @@ function mapHtml(role, c){
   return `<div class="mapbox"><div class="map" data-key="${role}:${esc(c.sig)}" role="img" aria-label="Karte der Verbindung"></div>
     <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>Fußweg</span>' : ""}<span><b></b>Umstieg</span><span><s></s>Mein Standort</span></div></div>`;
 }
+function drawTransfer(c, t, group){
+  const bounds = [];
+  const fg = tok("--fg"), bg = tok("--surface");
+  const prev = c.legs[t.afterIdx], next = c.legs[t.toIdx];
+  const between = c.legs.slice(t.afterIdx + 1, t.toIdx);
+  between.forEach(l => {
+    const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
+    if (pts.length < 2) return;
+    pts.forEach(p => bounds.push(p));
+    L.polyline(pts, {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8", lineCap: "round"}).bindTooltip(`Fußweg ${l.dur} min`, {sticky: true}).addTo(group);
+  });
+  if (!between.length && prev.toLL && next.fromLL && (prev.toLL[0] !== next.fromLL[0] || prev.toLL[1] !== next.fromLL[1])){
+    L.polyline([prev.toLL, next.fromLL], {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8"}).addTo(group);
+  }
+  if (prev.toLL){ bounds.push(prev.toLL); L.circleMarker(prev.toLL, {radius: 8, color: bg, weight: 3, fillColor: legColor(prev.type), fillOpacity: 1}).bindTooltip(`Aussteigen: ${prev.to}`, {direction: "top", offset: [0, -8]}).addTo(group); }
+  if (next.fromLL){ bounds.push(next.fromLL); L.circleMarker(next.fromLL, {radius: 8, color: fg, weight: 3, fillColor: bg, fillOpacity: 1}).bindTooltip(`Einsteigen: ${next.from}`, {direction: "top", offset: [0, 8]}).addTo(group); }
+  return bounds;
+}
 function drawConn(c, group){
   const bounds = [];
   c.legs.forEach(l => {
@@ -549,10 +583,10 @@ function mountMaps(){
       MAPS.set(key, m);
     }
     m.group.clearLayers();
-    const b = drawConn(c, m.group);
+    const b = ph.dataset.x != null && c.transfers[+ph.dataset.x] ? drawTransfer(c, c.transfers[+ph.dataset.x], m.group) : drawConn(c, m.group);
     setTimeout(() => {
       m.map.invalidateSize();
-      if (!m.fitted && b.length){ m.map.fitBounds(L.latLngBounds(b), {padding: [28, 28], maxZoom: 15}); m.fitted = true; }
+      if (!m.fitted && b.length){ m.map.fitBounds(L.latLngBounds(b), {padding: [28, 28], maxZoom: ph.dataset.x != null ? 18 : 15}); m.fitted = true; }
     }, 0);
   });
   for (const [k, m] of MAPS) if (!used.has(k)){ m.map.remove(); MAPS.delete(k); }
@@ -577,11 +611,28 @@ function render(viewChanged){
   mountMaps();
 }
 
-function legsHtml(c){
+function xplanHtml(c, t, ti, role){
+  const prev = c.legs[t.afterIdx], next = c.legs[t.toIdx];
+  const walkLegs = c.legs.slice(t.afterIdx + 1, t.toIdx).filter(l => l.type === "PEDESTRIAN");
+  const meters = walkLegs.reduce((a, l) => a + pathMeters((l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean)), 0);
+  const key = `${role}x${ti}:${c.sig}`;
+  const open = OPEN_X.has(key) ? " open" : "";
+  const steps = [
+    `<li>🚏 <b>Aussteigen</b> ${esc(prev.to)}${prev.toPlatform ? ` · Gl./Steig ${esc(prev.toPlatform)}` : ""} · an ${fmt(prev.arrReal)} (${esc(prev.line)})</li>`,
+    t.walk ? `<li>🚶 <b>Fußweg</b> ${t.walk} min${meters ? ` (${meters} m)` : ""}${walkLegs.length ? ` nach ${esc(walkLegs[walkLegs.length-1].to)}` : ""}</li>` : `<li>🚶 <b>Kein Fußweg</b> – gleiche Haltestelle</li>`,
+    `<li>🚌 <b>Einsteigen</b> ${esc(next.from)}${next.platform ? ` · Gl./Steig ${esc(next.platform)}${next.platformChanged ? " (geändert)" : ""}` : ""} · ab ${fmt(next.depReal)} (${esc(next.line)})</li>`,
+    `<li class="sub">Puffer ${t.real} min${t.real < 0 ? " – Anschluss wird nicht erreicht" : ""}</li>`
+  ].join("");
+  return `<details class="xplan" data-xkey="${esc(key)}"${open}><summary>Umsteigeplan</summary>
+    <ul class="xsteps">${steps}</ul>
+    <div class="mapbox"><div class="map" data-key="${esc(key)}" data-x="${ti}" role="img" aria-label="Karte des Umstiegs"></div></div></details>`;
+}
+const OPEN_X = new Set();
+function legsHtml(c, role){
   return c.legs.map((l, i) => {
     const walk = l.type === "PEDESTRIAN";
     const t = c.transfers.find(x => x.toIdx === i);
-    const xfer = t ? `<div class="xfer"><span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}</span></div>` : "";
+    const xfer = t ? `<div class="xfer"><span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}</span>${xplanHtml(c, t, c.transfers.indexOf(t), role)}</div>` : "";
     const body = walk
       ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
       : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir plat">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
@@ -608,7 +659,7 @@ function renderHero(c, ctx){
   if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
   el.innerHTML = `<div class="tag">Beste Verbindung${cd}</div>
     <div class="card-head">${headHtml(c, ctx, false)}</div>
-    <div class="legs">${legsHtml(c)}</div>
+    <div class="legs">${legsHtml(c, "hero")}</div>
     ${mapHtml("hero", c)}`;
 }
 
@@ -686,7 +737,7 @@ function renderList(conns, best, ctx){
     const open = openSet.has(c.sig) ? " open" : "";
     return `<details class="card${isBest ? " best" : ""}${dim ? " dim" : ""}" data-sig="${esc(c.sig)}"${open}>
       <summary>${headHtml(c, ctx, isBest)}</summary>
-      <div class="legs">${legsHtml(c)}${mapHtml("card", c)}</div>
+      <div class="legs">${legsHtml(c, "card")}${mapHtml("card", c)}</div>
     </details>`;
   }).join("");
 }
@@ -746,7 +797,9 @@ document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click"
   switchView();
 }));
 $("reload").addEventListener("click", () => load());
-$("list").addEventListener("toggle", () => mountMaps(), true);
+const onToggle = e => { const d = e.target; if (d.dataset && d.dataset.xkey){ d.open ? OPEN_X.add(d.dataset.xkey) : OPEN_X.delete(d.dataset.xkey); } mountMaps(); };
+$("list").addEventListener("toggle", onToggle, true);
+$("hero").addEventListener("toggle", onToggle, true);
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (state.conns.length && !state.loading) render(false); }, 200); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !applyAuto()) load(); });
 
