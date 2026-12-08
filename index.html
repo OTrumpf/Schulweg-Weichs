@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schulweg">
 <meta name="theme-color" content="#f3f5f2">
@@ -544,7 +545,7 @@ async function load(){
 
 function okStatus(){
   if (!state.lastOk) return;
-  const db = !dbConf() ? "" : DB.status === "ok" ? " · DB abgeglichen" : DB.status === "err" ? " · DB-Abgleich fehlgeschlagen" : DB.status === "load" ? " · DB-Abgleich …" : "";
+  const db = !dbConf() ? "" : DB.status === "ok" ? " · DB abgeglichen" : DB.status === "err" ? ([401, 403].includes(DB.lastErr && DB.lastErr.status) ? " · DB-Zugang abgelehnt (Zahnrad)" : " · DB-Abgleich fehlgeschlagen") : DB.status === "load" ? " · DB-Abgleich …" : "";
   setStatus("ok", "Stand " + fmt(state.lastOk) + (state.conns.some(c => c.anyRt) ? " · mit Echtzeit" : " · nur Fahrplan") + db);
 }
 
@@ -569,7 +570,7 @@ async function dbXml(path){
   try {
     const r = await fetch(c.base + path, {signal: ctrl.signal, headers: c.headers});
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error("DB HTTP " + r.status);
+    if (!r.ok){ const e = new Error("DB HTTP " + r.status); e.status = r.status; throw e; }
     const doc = new DOMParser().parseFromString(await r.text(), "application/xml");
     if (doc.querySelector("parsererror")) throw new Error("DB: ungültige Antwort");
     return doc;
@@ -653,6 +654,7 @@ async function dbCompare(conns){
   const res = await Promise.allSettled(jobs);
   const fails = res.filter(r => r.status === "rejected");
   DB.status = jobs.length && fails.length === jobs.length ? "err" : "ok";
+  DB.lastErr = fails.length ? fails[0].reason : null;
   if (fails.length) console.warn("DB-Abgleich:", fails[0].reason);
   return res.some(r => r.status === "fulfilled" && r.value);
 }
@@ -1063,11 +1065,19 @@ function readSettings(){
     dbOn: $("setDbOn").checked, dbProxy: $("setDbProxy").value.trim(), dbId: $("setDbId").value.trim(), dbKey: $("setDbKey").value.trim()
   };
 }
+function dbErrText(e){
+  const st = e && e.status;
+  if (st === 401 || st === 403) return `Letzter Abgleich fehlgeschlagen: Die DB lehnt den Zugang ab (HTTP ${st}). Prüfen, ob die Anwendung im DB API Marketplace die API „Timetables“ abonniert hat und Client-ID und API-Key (nicht das Client-Secret) richtig eingetragen sind.`;
+  if (st === 429) return "Letzter Abgleich fehlgeschlagen: zu viele Anfragen an die DB (HTTP 429). Kurz warten.";
+  if (st) return `Letzter Abgleich fehlgeschlagen: DB-Fehler HTTP ${st}.`;
+  if (e && e.name === "AbortError") return "Letzter Abgleich fehlgeschlagen: Die DB hat nicht rechtzeitig geantwortet.";
+  return "Letzter Abgleich fehlgeschlagen: Der Browser hat die Anfrage blockiert oder es gibt keine Verbindung. Dann hilft nur der Proxy (db-proxy/worker.js).";
+}
 function previewSettings(){
   const v = readSettings();
   $("setPreview").textContent = `Zur Schule: Abfahrten ab ${minus(SCHOOL_START.h, SCHOOL_START.m, v.startLead)} Uhr · Nach Hause: Abfahrten ab ${minus(SCHOOL_END.h, SCHOOL_END.m, v.endLead)} Uhr`;
   const ready = v.dbProxy || (v.dbId && v.dbKey);
-  $("setDbState").textContent = !v.dbOn ? "DB-Abgleich ist aus." : ready ? (DB.status === "err" ? "Letzter Abgleich fehlgeschlagen. Schlüssel oder Proxy prüfen." : "DB-Abgleich ist eingerichtet.") : "Für den Abgleich fehlen Client-ID und API-Key oder eine Proxy-Adresse.";
+  $("setDbState").textContent = !v.dbOn ? "DB-Abgleich ist aus." : ready ? (DB.status === "err" ? dbErrText(DB.lastErr) : "DB-Abgleich ist eingerichtet.") : "Für den Abgleich fehlen Client-ID und API-Key oder eine Proxy-Adresse.";
 }
 $("settingsForm").addEventListener("input", previewSettings);
 $("openSettings").addEventListener("click", () => {
