@@ -175,7 +175,6 @@ dialog.settings::backdrop{background:rgba(0,0,0,.4)}
 .map .leaflet-tooltip{font:600 12px var(--f-body)}
 .map .dirarrow{background:none;border:0}
 .map .dirarrow svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.map .linetip{font:700 12px var(--f-display);padding:1px 6px}
 .maplegend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
 .maplegend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .maplegend b{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--fg);background:var(--surface);margin-right:5px;vertical-align:-1px}
@@ -766,7 +765,7 @@ function arrowIcon(color, brg){
   return L.divIcon({className: "dirarrow", iconSize: [22, 22], iconAnchor: [11, 11],
     html: `<svg viewBox="0 0 22 22" width="22" height="22" style="transform:rotate(${brg.toFixed(0)}deg)"><circle cx="11" cy="11" r="10" fill="${color}" stroke="#fff" stroke-width="2"/><path d="M11 5l5 8h-3.5v4h-3v-4H6z" fill="#fff"/></svg>`});
 }
-// Fahrzeuglinie im Umsteigeplan: ganze Strecke, Pfeile in Fahrtrichtung nahe am Umstieg, Linienname als Etikett
+// Fahrzeuglinie im Umsteigeplan: ganze Strecke und Pfeile in Fahrtrichtung nahe am Umstieg (Linienname nur als Hinweis beim Antippen)
 function drawVehicleNear(l, atEnd, group, bounds){
   const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
   if (pts.length < 2) return;
@@ -776,11 +775,8 @@ function drawVehicleNear(l, atEnd, group, bounds){
   [70, 250, 800, 2500].forEach((m, i) => {
     const p = pointAlong(pts, m, atEnd);
     if (!p) return;
-    const mk = L.marker(p.pos, {icon: arrowIcon(col, p.brg), keyboard: false, title: `${l.line} Richtung ${l.dest}`}).addTo(group);
-    if (i === 0){
-      bounds.push(p.pos);
-      mk.bindTooltip(`${l.line} → ${short(l.dest)}`, {permanent: true, direction: "right", offset: [12, 0], className: "linetip"});
-    }
+    L.marker(p.pos, {icon: arrowIcon(col, p.brg), keyboard: false, title: `${l.line} Richtung ${l.dest}`}).addTo(group);
+    if (i === 0) bounds.push(p.pos);
   });
 }
 function drawTransfer(c, t, group){
