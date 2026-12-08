@@ -599,7 +599,8 @@ const dbLegKey = (l, kind) => kind === "dp" ? `dp|${l.line}|${l.from}|${l.depPla
 async function dbBoard(kind, dhids, from, to){
   const path = kind === "dp" ? "/departures" : "/arrivals";
   const body = {
-    stopPlaceOrStation: {dhids},
+    // Mehrere DHIDs sind nur ohne Erweiterung auf den Umsteigebereich erlaubt (boardConfigurations NONE)
+    stopPlaceOrStation: dhids.length > 1 ? {dhids, boardConfigurations: ["NONE"]} : {dhids},
     timeWindow: {timeStart: isoLocal(from), timeEnd: isoLocal(to)},
     transportTypes: ["CITY_TRAIN"], maxEntriesPerTransportType: 50, maxViaStops: 1, sortBy: "TIME_SCHEDULE", languages: ["deu"]
   };
