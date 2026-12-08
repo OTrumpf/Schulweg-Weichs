@@ -556,7 +556,8 @@ const DB = {status: null, lastErr: null, res: new Map(), cache: new Map()};
 function dbConf(){
   if (!SET.dbOn) return null;
   const proxy = SET.dbProxy.trim().replace(/\/+$/, "");
-  const headers = {"Accept": "application/vnd.de.db.ris+json", "Content-Type": "application/json"};
+  // problem+json mit annehmen: sonst wandelt das Gateway jede Fehlermeldung der DB in ein nichtssagendes 406 um
+  const headers = {"Accept": "application/vnd.de.db.ris+json, application/problem+json, application/json;q=0.8", "Content-Type": "application/json"};
   if (SET.dbId.trim()) headers["DB-Client-ID"] = SET.dbId.trim();
   if (SET.dbKey.trim()) headers["DB-Api-Key"] = SET.dbKey.trim();
   if (!proxy && !(headers["DB-Client-ID"] && headers["DB-Api-Key"])) return null;
@@ -569,11 +570,19 @@ async function dbPost(path, body){
   try {
     const r = await fetch(c.base + path, {method: "POST", signal: ctrl.signal, headers: c.headers, body: JSON.stringify(body)});
     if (r.status === 404) return null;
-    if (!r.ok){ const e = new Error("DB HTTP " + r.status); e.status = r.status; throw e; }
+    if (!r.ok){
+      let detail = "";
+      try { const t = await r.text(); try { const j = JSON.parse(t); detail = j.detail || j.title || j.moreInformation || j.httpMessage || (j.errors && JSON.stringify(j.errors)) || t; } catch(x){ detail = t; } } catch(x){}
+      const e = new Error("DB HTTP " + r.status + (detail ? ": " + String(detail).slice(0, 300) : "")); e.status = r.status; e.detail = String(detail || "").slice(0, 300); throw e;
+    }
     return await r.json();
   } finally { clearTimeout(t); }
 }
 const p2 = n => String(n).padStart(2, "0");
+function isoLocal(d){
+  const o = -d.getTimezoneOffset(), sg = o >= 0 ? "+" : "-", a = Math.abs(o);
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:00${sg}${p2(Math.floor(a / 60))}:${p2(a % 60)}`;
+}
 const dhidOf = id => { const m = String(id || "").match(/^[a-z]{2}:\d+:\d+/i); return m ? m[0] : null; };
 const normName = n => String(n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").replace(/\b(bahnhof|bf|hbf)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 const nameMatch = (a, b) => { a = normName(a); b = normName(b); return !!a && !!b && (a.startsWith(b) || b.startsWith(a)); };
@@ -584,8 +593,8 @@ async function dbBoard(kind, dhids, from, to){
   const path = kind === "dp" ? "/departures" : "/arrivals";
   const body = {
     stopPlaceOrStation: {dhids},
-    timeWindow: {timeStart: from.toISOString(), timeEnd: to.toISOString()},
-    transportTypes: ["CITY_TRAIN"], maxEntriesPerTransportType: 50, maxViaStops: 0, sortBy: "TIME_SCHEDULE", languages: ["deu"]
+    timeWindow: {timeStart: isoLocal(from), timeEnd: isoLocal(to)},
+    transportTypes: ["CITY_TRAIN"], maxEntriesPerTransportType: 50, maxViaStops: 1, sortBy: "TIME_SCHEDULE", languages: ["deu"]
   };
   const key = path + JSON.stringify(body.stopPlaceOrStation) + body.timeWindow.timeStart.slice(0, 16) + body.timeWindow.timeEnd.slice(0, 16);
   const hit = DB.cache.get(key);
@@ -1077,7 +1086,7 @@ function dbErrText(e){
   const st = e && e.status;
   if (st === 401 || st === 403) return `Letzter Abgleich fehlgeschlagen: Die DB lehnt den Zugang ab (HTTP ${st}). Prüfen, ob die Anwendung im DB API Marketplace „OpenBoards“ (Plan Free) abonniert hat und Client-ID und Client-Secret richtig eingetragen sind.`;
   if (st === 429) return "Letzter Abgleich fehlgeschlagen: zu viele Anfragen an die DB (HTTP 429). Kurz warten.";
-  if (st) return `Letzter Abgleich fehlgeschlagen: DB-Fehler HTTP ${st}.`;
+  if (st) return `Letzter Abgleich fehlgeschlagen: DB-Fehler HTTP ${st}${e.detail ? ` (${e.detail})` : ""}.`;
   if (e && e.name === "AbortError") return "Letzter Abgleich fehlgeschlagen: Die DB hat nicht rechtzeitig geantwortet.";
   return "Letzter Abgleich fehlgeschlagen: Der Browser hat die Anfrage blockiert oder es gibt keine Verbindung. Dann hilft nur der Proxy (db-proxy/worker.js).";
 }

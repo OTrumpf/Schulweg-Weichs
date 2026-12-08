@@ -23,7 +23,7 @@ export default {
       method: "POST",
       headers: {
         "DB-Client-ID": env.DB_CLIENT_ID, "DB-Api-Key": env.DB_API_KEY,
-        "Accept": "application/vnd.de.db.ris+json", "Content-Type": "application/json"
+        "Accept": "application/vnd.de.db.ris+json, application/problem+json, application/json;q=0.8", "Content-Type": "application/json"
       },
       body
     });
