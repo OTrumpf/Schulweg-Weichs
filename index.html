@@ -173,6 +173,9 @@ dialog.settings::backdrop{background:rgba(0,0,0,.4)}
 .map{height:260px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2);z-index:0}
 .map .leaflet-tile-pane{filter:var(--tile-filter)}
 .map .leaflet-tooltip{font:600 12px var(--f-body)}
+.map .dirarrow{background:none;border:0}
+.map .dirarrow svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.map .linetip{font:700 12px var(--f-display);padding:1px 6px}
 .maplegend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
 .maplegend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .maplegend b{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--fg);background:var(--surface);margin-right:5px;vertical-align:-1px}
@@ -740,10 +743,52 @@ function mapHtml(role, c){
   return `<div class="mapbox"><div class="map" data-key="${role}:${esc(c.sig)}" role="img" aria-label="Karte der Verbindung"></div>
     <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>Fußweg</span>' : ""}<span><b></b>Umstieg</span><span><s></s>Mein Standort</span></div></div>`;
 }
+// Punkt in festem Abstand (Meter) entlang einer Linie, vom Anfang oder vom Ende gemessen, samt Fahrtrichtung (Grad, 0 = Norden)
+function pointAlong(pts, meters, fromEnd){
+  const P = fromEnd ? [...pts].reverse() : pts;
+  const R = 6371000, rad = Math.PI / 180;
+  let left = meters;
+  for (let i = 1; i < P.length; i++){
+    const [a, b] = P[i-1], [c, d] = P[i];
+    const dy = (c - a) * rad * R, dx = (d - b) * rad * R * Math.cos(a * rad);
+    const seg = Math.hypot(dx, dy);
+    if (seg > 0 && left <= seg){
+      const f = left / seg, pos = [a + (c - a) * f, b + (d - b) * f];
+      let brg = Math.atan2(dx, dy) / rad;
+      if (fromEnd) brg += 180;   // rückwärts gelaufen: Richtung umdrehen
+      return {pos, brg};
+    }
+    left -= seg;
+  }
+  return null;
+}
+function arrowIcon(color, brg){
+  return L.divIcon({className: "dirarrow", iconSize: [22, 22], iconAnchor: [11, 11],
+    html: `<svg viewBox="0 0 22 22" width="22" height="22" style="transform:rotate(${brg.toFixed(0)}deg)"><circle cx="11" cy="11" r="10" fill="${color}" stroke="#fff" stroke-width="2"/><path d="M11 5l5 8h-3.5v4h-3v-4H6z" fill="#fff"/></svg>`});
+}
+// Fahrzeuglinie im Umsteigeplan: ganze Strecke, Pfeile in Fahrtrichtung nahe am Umstieg, Linienname als Etikett
+function drawVehicleNear(l, atEnd, group, bounds){
+  const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
+  if (pts.length < 2) return;
+  const col = legColor(l.type);
+  L.polyline(pts, {color: tok("--surface"), weight: 9, opacity: .9}).addTo(group);
+  L.polyline(pts, {color: col, weight: 6, opacity: 1, lineCap: "round"}).bindTooltip(`${l.line} Richtung ${l.dest}`, {sticky: true}).addTo(group);
+  [70, 250, 800, 2500].forEach((m, i) => {
+    const p = pointAlong(pts, m, atEnd);
+    if (!p) return;
+    const mk = L.marker(p.pos, {icon: arrowIcon(col, p.brg), keyboard: false, title: `${l.line} Richtung ${l.dest}`}).addTo(group);
+    if (i === 0){
+      bounds.push(p.pos);
+      mk.bindTooltip(`${l.line} → ${short(l.dest)}`, {permanent: true, direction: "right", offset: [12, 0], className: "linetip"});
+    }
+  });
+}
 function drawTransfer(c, t, group){
   const bounds = [];
   const fg = tok("--fg"), bg = tok("--surface");
   const prev = c.legs[t.afterIdx], next = c.legs[t.toIdx];
+  drawVehicleNear(prev, true, group, bounds);
+  drawVehicleNear(next, false, group, bounds);
   const between = c.legs.slice(t.afterIdx + 1, t.toIdx);
   between.forEach(l => {
     const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
