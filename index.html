@@ -59,9 +59,9 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .bigtimes .arrow{color:var(--muted);font-size:1.6rem}
 .countdown{font:600 1rem var(--f-body)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:4px;font:700 .8rem var(--f-display);letter-spacing:.03em;color:#fff;border-radius:5px;padding:2px 7px;line-height:1.3}
+.chip{display:inline-flex;align-items:center;gap:4px;font:700 1.05rem var(--f-display);letter-spacing:.03em;color:#fff;border-radius:6px;padding:2px 9px;line-height:1.25}
 .chip.SBAHN{background:var(--s2)} .chip.BUS,.chip.REGIONAL_BUS{background:var(--bus)} .chip.other{background:var(--muted)}
-.chip.PEDESTRIAN{background:transparent;color:var(--muted);border:1px dashed var(--walk);font-weight:600}
+.chip.PEDESTRIAN{background:transparent;color:var(--muted);border:1px dashed var(--walk);font-weight:600;font-size:.85rem}
 .delay{font-weight:700;font-size:.85em}
 .delay.ok{color:var(--ok)} .delay.late{color:var(--warn)} .delay.bad{color:var(--bad)} .delay.none{color:var(--muted);font-weight:500}
 .plan{color:var(--muted);text-decoration:line-through;font-weight:500;font-size:.8em;margin-left:3px}
@@ -74,7 +74,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .gantt{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px 6px;overflow-x:auto}
 .gantt text{font-family:var(--f-body);font-size:11px;fill:var(--muted)}
 .gantt .lbl{font-family:var(--f-display);font-size:13px;font-weight:700;fill:var(--fg)}
-.gantt .seglbl{font-family:var(--f-display);font-size:11px;font-weight:700;fill:#fff}
+.gantt .seglbl{font-family:var(--f-display);font-size:14px;font-weight:700;fill:#fff}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);padding:6px 8px 2px}
 .legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
 /* Karten */
@@ -99,10 +99,14 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .leg .dir{font-size:.85rem;color:var(--muted)}
 .xfer{margin:4px 0 4px 86px;font-size:.85rem}
 .xplan{margin:6px 0 0}
-.xplan>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 .82rem var(--f-body);color:var(--accent);padding:4px 0}
+.xplan{margin:0}
+.xplan>summary{list-style:none;cursor:pointer;display:inline-block;padding:2px 0}
 .xplan>summary::-webkit-details-marker{display:none}
-.xplan>summary::after{content:"▾";transition:transform .15s}
-.xplan[open]>summary::after{transform:rotate(180deg)}
+.xplan>summary .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 10px;text-transform:none;letter-spacing:.01em;font-size:.8rem}
+.caret{width:22px;height:22px;flex:none;transition:transform .15s}
+.xplan[open]>summary .caret{transform:rotate(180deg)}
+.xplan>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.caret{transition:none}}
 .xsteps{margin:6px 0 0;padding:0;list-style:none;font-size:.85rem;display:flex;flex-direction:column;gap:3px}
 .xsteps .sub{font-size:.8rem}
 .note{font-size:.82rem;color:var(--warn);margin-top:2px}
@@ -131,7 +135,33 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .gantt .axis{font-size:13px;font-weight:600;fill:var(--fg)}
 .gantt .axis.minor{font-size:11px;font-weight:500;fill:var(--muted)}
 .ghint{font-size:.78rem;color:var(--muted);padding:2px 12px 0}
-.dly{color:var(--bad);font-weight:700;font-size:.85em;margin-left:4px;white-space:nowrap}
+/* Zeiten: bei Verspätung effektive Zeit rot, Planzeit in normaler Farbe daneben */
+.rt-late{color:var(--bad);font-weight:700}
+.t-plan{font-weight:500;font-size:.8em;margin-left:4px;white-space:nowrap}
+.tm .t-plan{display:block;margin-left:0;font-size:.82em;line-height:1.1}
+.dbt{display:inline-block;font:600 .72rem var(--f-body);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:1px}
+.tm .dbt{display:block;margin:2px 0 0 auto;width:max-content}
+/* Einstellungen */
+.dirrow{display:flex;gap:8px;align-items:stretch}
+.dirrow .seg{flex:1}
+.gear{flex:none;width:44px;border:0;background:var(--surface-2);color:var(--fg);border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0}
+.gear svg{width:24px;height:24px}
+.gear:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dialog.settings{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog.settings::backdrop{background:rgba(0,0,0,.4)}
+.settings form{display:flex;flex-direction:column;gap:14px;padding:18px}
+.settings h3{font:700 1.25rem var(--f-display);margin:0}
+.settings fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:10px}
+.settings legend{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 4px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.settings .inrow{display:flex;align-items:center;gap:8px}
+.settings input[type=number],.settings input[type=text],.settings input[type=password],.settings input[type=url]{font:500 1rem var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.settings input[type=number]{width:90px}
+.settings .chk{flex-direction:row;align-items:center;gap:8px}
+.settings .hint{font-size:.8rem;color:var(--muted)}
+.settings .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.settings .btns button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 .9rem var(--f-body);padding:9px 14px;border-radius:8px;cursor:pointer}
+.settings .btns button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .hero .card-head{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
 .hero .legs{border-top:1px solid var(--line);padding:6px 0 0;margin-top:2px}
 .hero .times{font:700 1.9rem/1.1 var(--f-display)}
@@ -175,9 +205,12 @@ footer a{color:inherit}
   </header>
 
   <div class="controls">
-    <div class="seg" role="group" aria-label="Richtung">
-      <button id="dir-hin" type="button" data-dir="hin">Zur Schule</button>
-      <button id="dir-rueck" type="button" data-dir="rueck">Nach Hause</button>
+    <div class="dirrow">
+      <div class="seg" role="group" aria-label="Richtung">
+        <button id="dir-hin" type="button" data-dir="hin">Zur Schule</button>
+        <button id="dir-rueck" type="button" data-dir="rueck">Nach Hause</button>
+      </div>
+      <button class="gear" id="openSettings" type="button" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <div class="seg" role="group" aria-label="Zeitpunkt">
       <button id="when-now" type="button" data-when="now">Jetzt</button>
@@ -218,8 +251,38 @@ footer a{color:inherit}
     </section>
   </div>
 
+  <dialog class="settings" id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm">
+      <h3 id="settingsTitle">Einstellungen</h3>
+      <fieldset>
+        <legend>Angezeigte Verbindungen</legend>
+        <label>Zur Schule: Verbindungen ab
+          <span class="inrow"><input type="number" id="setStart" min="20" max="240" step="5" inputmode="numeric" required> <span>min vor Schulbeginn (<span id="setStartTime"></span>)</span></span>
+        </label>
+        <label>Nach Hause: Verbindungen ab
+          <span class="inrow"><input type="number" id="setEnd" min="0" max="120" step="5" inputmode="numeric" required> <span>min vor Schulende (<span id="setEndTime"></span>)</span></span>
+        </label>
+        <div class="hint" id="setPreview"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Vergleich mit der Deutschen Bahn</legend>
+        <label class="chk"><input type="checkbox" id="setDbOn"> DB-Zeiten der S-Bahn abgleichen</label>
+        <div class="hint">Nutzt die kostenlose „Timetables“-Schnittstelle der DB (DB API Marketplace). DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. Entweder Client-ID und API-Key eintragen oder die Adresse eines eigenen Proxys, der die Schlüssel enthält. Die Angaben bleiben nur auf diesem Gerät.</div>
+        <label>Proxy-Adresse (optional)<input type="url" id="setDbProxy" placeholder="https://…workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>DB Client-ID<input type="text" id="setDbId" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>DB API-Key<input type="password" id="setDbKey" autocomplete="off"></label>
+        <div class="hint" id="setDbState"></div>
+      </fieldset>
+      <div class="btns">
+        <button type="button" id="setReset">Vorgaben</button>
+        <button type="button" id="setCancel">Abbrechen</button>
+        <button type="submit" class="primary" id="setSave">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer>
-    Daten: MVG/MVV-Fahrplanauskunft (www.mvg.de, inoffizielle Schnittstelle, nur für private Nutzung). Verspätungen sind Prognosen der Verkehrsunternehmen; ohne Echtzeitmeldung wird „Fahrplan“ angezeigt. Die Seite aktualisiert sich jede Minute, solange sie offen ist. Angaben ohne Gewähr, im Zweifel <a href="https://www.mvv-muenchen.de/" target="_blank" rel="noopener">mvv-muenchen.de</a> prüfen.
+    Daten: MVG/MVV-Fahrplanauskunft (www.mvg.de, inoffizielle Schnittstelle, nur für private Nutzung), optional abgeglichen mit der DB-Schnittstelle „Timetables“. Verspätungen sind Prognosen der Verkehrsunternehmen; ohne Echtzeitmeldung wird „Fahrplan“ angezeigt. Die Seite aktualisiert sich jede Minute, solange sie offen ist. Angaben ohne Gewähr, im Zweifel <a href="https://www.mvv-muenchen.de/" target="_blank" rel="noopener">mvv-muenchen.de</a> prüfen.
   </footer>
 </div>
 
@@ -235,8 +298,25 @@ const STOPS = {
 const SCHOOL_START = {h:7, m:55};
 const SCHOOL_END = {h:12, m:45};
 const ARRIVE_BUFFER = 5;   // Minuten vor Schulbeginn ankommen
-const EARLIEST_HOME = {h:12, m:30};   // Fahrten schon ab 12:30 anzeigen, falls die Schule früher aus ist
 const LEAVE_BUFFER = 5;    // Minuten nach Schulende frühestens abfahren
+const DB_API = "https://apis.deutschebahn.com/db-api-marketplace/apis/timetables/v1";
+
+// ---------- Einstellungen (localStorage) ----------
+// Vorgaben entsprechen dem bisherigen Verhalten: Verbindungen ab 110 min vor Schulbeginn (6:05) und ab 15 min vor Schulende (12:30)
+const SETTINGS_KEY = "schulweg-settings";
+const DEFAULTS = {startLead: 110, endLead: 15, dbOn: false, dbProxy: "", dbId: "", dbKey: ""};
+const clampInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+function loadSettings(){
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch(e){ o = {}; }
+  return {
+    startLead: clampInt(o.startLead, 20, 240, DEFAULTS.startLead),
+    endLead: clampInt(o.endLead, 0, 120, DEFAULTS.endLead),
+    dbOn: !!o.dbOn, dbProxy: String(o.dbProxy || ""), dbId: String(o.dbId || ""), dbKey: String(o.dbKey || "")
+  };
+}
+function saveSettings(v){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch(e){} }
+let SET = loadSettings();
 const TYPES = "SBAHN,REGIONAL_BUS,BUS,BAHN,UBAHN,TRAM,RUFTAXI";
 const REFRESH_MS = 60000;
 
@@ -271,10 +351,20 @@ function delayHtml(planned, delay, rt, cancelled){
   if (delay <= 0) return `<span class="delay ok">pünktlich</span>`;
   return "";
 }
-const dlyHtml = (delay, rt) => (rt && delay > 0) ? `<span class="dly">+${delay} min</span>` : "";
+// Bei Verspätung: effektive Zeit in Rot, ursprüngliche Zeit in normaler Farbe daneben; sonst nur die Planzeit
 function timeHtml(planned, real, delay, rt){
-  return fmt(planned) + dlyHtml(delay, rt);
+  const late = rt && real && diffMin(real, planned) > 0 && (delay == null || delay > 0);
+  if (!late) return fmt(planned);
+  return `<span class="rt-late" title="voraussichtlich, ${diffMin(real, planned)} min später">${fmt(real)}</span><span class="t-plan" title="planmäßig">${fmt(planned)}</span>`;
 }
+// DB-Zeit nur zeigen, wenn sie von der MVV-Angabe abweicht
+function dbHtml(e, mvvReal, mvvCancelled){
+  if (!e) return "";
+  if (e.cancelled && !mvvCancelled) return `<span class="dbt" title="Abweichende Angabe der Deutschen Bahn">DB fällt aus</span>`;
+  if (!e.cancelled && Math.abs(diffMin(e.real, mvvReal)) >= 1) return `<span class="dbt" title="Abweichende Angabe der Deutschen Bahn">DB ${fmt(e.real)}</span>`;
+  return "";
+}
+const dbDiffers = (e, mvvReal, mvvCancelled) => !!dbHtml(e, mvvReal, mvvCancelled);
 const chip = l => {
   const cls = ["SBAHN","BUS","REGIONAL_BUS","PEDESTRIAN"].includes(l.type) ? l.type : "other";
   if (l.type === "PEDESTRIAN") return `<span class="chip PEDESTRIAN">Fuß ${l.dur} min</span>`;
@@ -385,14 +475,15 @@ function plan(){
   } else if (state.when === "start"){
     const day = nextSchoolDay(now, SCHOOL_START.h, SCHOOL_START.m, 0);
     const deadline = atTime(day, SCHOOL_START.h, SCHOOL_START.m);
+    const lead = SET.startLead;
     q.push(routesUrl(from, to, addMin(deadline, -ARRIVE_BUFFER), true));
-    q.push(routesUrl(from, to, addMin(deadline, -85), false));
-    q.push(routesUrl(from, to, addMin(deadline, -50), false));
-    ctx = {mode:"start", day, deadline, latest: addMin(deadline, -ARRIVE_BUFFER), now};
+    // Abfahrtsbasierte Abfragen ab dem eingestellten Zeitpunkt in 35-min-Schritten
+    for (let m = lead, n = 0; m >= 30 && n < 4; m -= 35, n++) q.push(routesUrl(from, to, addMin(deadline, -m), false));
+    ctx = {mode:"start", day, deadline, latest: addMin(deadline, -ARRIVE_BUFFER), first: addMin(deadline, -lead), now};
   } else {
     const day = nextSchoolDay(now, SCHOOL_END.h, SCHOOL_END.m, 90);
     const end = atTime(day, SCHOOL_END.h, SCHOOL_END.m);
-    const earliest = atTime(day, EARLIEST_HOME.h, EARLIEST_HOME.m);
+    const earliest = addMin(end, -SET.endLead);
     q.push(routesUrl(from, to, earliest, false));
     q.push(routesUrl(from, to, addMin(earliest, 30), false));
     q.push(routesUrl(from, to, addMin(earliest, 70), false));
@@ -419,7 +510,7 @@ async function load(){
     ok.forEach(r => (r.value || []).forEach(c => { try { const n = normalize(c); if (!map.has(n.sig)) map.set(n.sig, n); } catch(e){} }));
     let conns = [...map.values()].sort((a,b) => a.depPlan - b.depPlan);
     if (ctx.mode === "now") conns = conns.filter(c => c.depReal >= addMin(ctx.now, -1)).slice(0, 8);
-    if (ctx.mode === "start") conns = conns.filter(c => c.arrPlan <= addMin(ctx.deadline, 15) && c.depPlan >= addMin(ctx.deadline, -110));
+    if (ctx.mode === "start") conns = conns.filter(c => c.arrPlan <= addMin(ctx.deadline, 15) && c.depPlan >= ctx.first);
     if (ctx.mode === "end") conns = conns.filter(c => c.depPlan >= ctx.earliest).slice(0, 8);
     let board = null;
     try {
@@ -435,7 +526,12 @@ async function load(){
     state.loading = false;
     render(viewChanged);
     state.renderedDir = state.dir;
-    setStatus("ok", "Stand " + fmt(state.lastOk) + (conns.some(c => c.anyRt) ? " · mit Echtzeit" : " · nur Fahrplan"));
+    okStatus();
+    if (dbConf()) dbCompare(conns).then(changed => {
+      if (my !== loadSeq) return;
+      okStatus();
+      if (changed) render(false);
+    });
   } catch(e){
     if (my !== loadSeq) return;
     state.error = e;
@@ -445,6 +541,123 @@ async function load(){
     if (my === loadSeq){ state.loading = false; syncButtons(); document.body.classList.remove("stale"); }
   }
 }
+
+function okStatus(){
+  if (!state.lastOk) return;
+  const db = !dbConf() ? "" : DB.status === "ok" ? " · DB abgeglichen" : DB.status === "err" ? " · DB-Abgleich fehlgeschlagen" : DB.status === "load" ? " · DB-Abgleich …" : "";
+  setStatus("ok", "Stand " + fmt(state.lastOk) + (state.conns.some(c => c.anyRt) ? " · mit Echtzeit" : " · nur Fahrplan") + db);
+}
+
+// ---------- DB-Vergleich (Timetables-API, nur S-Bahn-Abschnitte) ----------
+// Die DB-Schnittstelle liefert XML je Bahnhof: /station/{Name} -> EVA-Nummer, /plan/{eva}/{JJMMTT}/{HH} -> Soll-Fahrplan,
+// /fchg/{eva} -> alle bekannten Änderungen (ct = geänderte Zeit, cs="c" = Ausfall). Zeiten im Format JJMMTTHHmm, Ortszeit.
+const DB = {status: null, eva: {}, plans: new Map(), fchg: new Map(), res: new Map()};
+try { DB.eva = JSON.parse(localStorage.getItem("schulweg-db-eva") || "{}") || {}; } catch(e){ DB.eva = {}; }
+function dbConf(){
+  if (!SET.dbOn) return null;
+  const proxy = SET.dbProxy.trim().replace(/\/+$/, "");
+  const headers = {"Accept": "application/xml"};
+  if (SET.dbId.trim()) headers["DB-Client-Id"] = SET.dbId.trim();
+  if (SET.dbKey.trim()) headers["DB-Api-Key"] = SET.dbKey.trim();
+  if (!proxy && !(headers["DB-Client-Id"] && headers["DB-Api-Key"])) return null;
+  return {base: proxy || DB_API, headers};
+}
+async function dbXml(path){
+  const c = dbConf();
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(c.base + path, {signal: ctrl.signal, headers: c.headers});
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("DB HTTP " + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("DB: ungültige Antwort");
+    return doc;
+  } finally { clearTimeout(t); }
+}
+const dbName = n => String(n || "").replace(/\s*\(S\)\s*/g, " ").replace(/\s+(Bahnhof|Bf\.?)$/i, "").replace(/,.*$/, "").trim();
+const normName = n => String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, "");
+const EVA_PENDING = new Map();
+function dbEva(name){
+  const key = dbName(name);
+  if (key in DB.eva) return Promise.resolve(DB.eva[key]);
+  if (!EVA_PENDING.has(key)) EVA_PENDING.set(key, dbEvaFetch(key).finally(() => EVA_PENDING.delete(key)));
+  return EVA_PENDING.get(key);
+}
+async function dbEvaFetch(key){
+  const doc = await dbXml("/station/" + encodeURIComponent(key));
+  const st = doc ? [...doc.getElementsByTagName("station")] : [];
+  const k = normName(key);
+  const pick = st.find(x => normName(x.getAttribute("name")) === k) || st.find(x => normName(x.getAttribute("name")).startsWith(k)) || st[0];
+  DB.eva[key] = pick ? pick.getAttribute("eva") : null;
+  try { localStorage.setItem("schulweg-db-eva", JSON.stringify(DB.eva)); } catch(e){}
+  return DB.eva[key];
+}
+const p2 = n => String(n).padStart(2, "0");
+const dbStamp = d => p2(d.getFullYear() % 100) + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes());
+const dbDate = t => t && t.length >= 10 ? new Date(2000 + +t.slice(0,2), +t.slice(2,4) - 1, +t.slice(4,6), +t.slice(6,8), +t.slice(8,10)) : null;
+async function dbPlan(eva, d){
+  const key = `${eva}/${dbStamp(d).slice(0,6)}/${p2(d.getHours())}`;
+  if (!DB.plans.has(key)) DB.plans.set(key, dbXml("/plan/" + key).then(doc => doc ? [...doc.getElementsByTagName("s")] : []).catch(e => { DB.plans.delete(key); throw e; }));
+  return DB.plans.get(key);
+}
+async function dbChanges(eva){
+  const hit = DB.fchg.get(eva);
+  if (hit && Date.now() - hit.t < 50000) return hit.p;
+  const p = dbXml("/fchg/" + eva).then(doc => {
+    const m = new Map();
+    if (doc) [...doc.getElementsByTagName("s")].forEach(x => m.set(x.getAttribute("id"), x));
+    return m;
+  });
+  DB.fchg.set(eva, {t: Date.now(), p});
+  p.catch(() => DB.fchg.delete(eva));
+  return p;
+}
+const dbLegKey = (l, kind) => kind === "dp" ? `dp|${l.line}|${l.from}|${l.depPlan.getTime()}` : `ar|${l.line}|${l.to}|${l.arrPlan.getTime()}`;
+// Sucht den passenden Halt im DB-Plan: gleiche Linie und Planzeit, bei mehreren Treffern den mit passender Fahrtrichtung
+async function dbLookup(l, kind){
+  const station = kind === "dp" ? l.from : l.to;
+  const when = kind === "dp" ? l.depPlan : l.arrPlan;
+  const other = normName(dbName(kind === "dp" ? l.to : l.from));
+  const eva = await dbEva(station);
+  if (!eva) return null;
+  const [stops, changes] = await Promise.all([dbPlan(eva, when), dbChanges(eva)]);
+  const line = String(l.line).replace(/^S\s*/i, "");
+  const stamp = dbStamp(when);
+  const cands = stops.filter(x => {
+    const ev = x.getElementsByTagName(kind)[0], tl = x.getElementsByTagName("tl")[0];
+    if (!ev || ev.getAttribute("pt") !== stamp) return false;
+    const ln = (ev.getAttribute("l") || (tl && tl.getAttribute("n")) || "").replace(/^S\s*/i, "");
+    return ln === line && (!tl || !tl.getAttribute("c") || tl.getAttribute("c") === "S");
+  });
+  const s = cands.length > 1 ? (cands.find(x => normName(x.getElementsByTagName(kind)[0].getAttribute("ppth")).includes(other)) || cands[0]) : cands[0];
+  if (!s) return null;
+  const ch = changes.get(s.getAttribute("id"));
+  const ce = ch && ch.getElementsByTagName(kind)[0];
+  const ct = ce && dbDate(ce.getAttribute("ct"));
+  return {plan: when, real: ct || when, cancelled: !!(ce && ce.getAttribute("cs") === "c")};
+}
+async function dbCompare(conns){
+  DB.status = "load"; okStatus();
+  const jobs = [];
+  const seen = new Set();
+  conns.forEach(c => c.legs.forEach(l => {
+    if (l.type !== "SBAHN") return;
+    for (const kind of ["dp", "ar"]){
+      const k = dbLegKey(l, kind);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      jobs.push(dbLookup(l, kind).then(r => { const old = JSON.stringify(DB.res.get(k)); DB.res.set(k, r); return old !== JSON.stringify(r); }));
+    }
+  }));
+  const res = await Promise.allSettled(jobs);
+  const fails = res.filter(r => r.status === "rejected");
+  DB.status = jobs.length && fails.length === jobs.length ? "err" : "ok";
+  if (fails.length) console.warn("DB-Abgleich:", fails[0].reason);
+  return res.some(r => r.status === "fulfilled" && r.value);
+}
+const dbFor = (l, kind) => dbConf() ? DB.res.get(dbLegKey(l, kind)) : null;
+const connDbDiffers = c => c.vehicles.some(l => l.type === "SBAHN" && (dbDiffers(dbFor(l, "dp"), l.depReal, l.cancelled) || dbDiffers(dbFor(l, "ar"), l.arrReal, l.cancelled)));
 
 // ---------- Auswahl der besten Verbindung ----------
 function pickBest(conns, ctx){
@@ -656,7 +869,8 @@ function xplanHtml(c, t, ti, role){
     `<li>🚌 <b>Einsteigen</b> ${esc(next.from)}${next.platform ? ` · Gl./Steig ${esc(next.platform)}${next.platformChanged ? " (geändert)" : ""}` : ""} · ab ${fmt(next.depReal)} (${esc(next.line)})</li>`,
     `<li class="sub">Puffer ${t.real} min${t.real < 0 ? " – Anschluss wird nicht erreicht" : ""}</li>`
   ].join("");
-  return `<details class="xplan" data-xkey="${esc(key)}"${open}><summary>Umsteigeplan</summary>
+  const pill = `<span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}<svg class="caret" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 9.2a1 1 0 0 1 1.4-.1L12 12.6l4-3.5a1 1 0 1 1 1.3 1.5l-4.6 4a1 1 0 0 1-1.3 0l-4.6-4a1 1 0 0 1-.2-1.4z"/></svg></span>`;
+  return `<details class="xplan" data-xkey="${esc(key)}"${open}><summary aria-label="Umsteigeplan ein- oder ausblenden">${pill}</summary>
     <ul class="xsteps">${steps}</ul>
     <div class="mapbox"><div class="map" data-key="${esc(key)}" data-x="${ti}" role="img" aria-label="Karte des Umstiegs"></div></div></details>`;
 }
@@ -665,24 +879,22 @@ function legsHtml(c, role){
   return c.legs.map((l, i) => {
     const walk = l.type === "PEDESTRIAN";
     const t = c.transfers.find(x => x.toIdx === i);
-    const xfer = t ? `<div class="xfer"><span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}</span>${xplanHtml(c, t, c.transfers.indexOf(t), role)}</div>` : "";
+    const xfer = t ? `<div class="xfer">${xplanHtml(c, t, c.transfers.indexOf(t), role)}</div>` : "";
     const body = walk
       ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
       : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir plat">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
          <div class="chips">${chip(l)}<span class="dir">Richtung ${esc(l.dest)}</span> ${delayHtml(l.depPlan, l.depDelay, l.rt, l.cancelled)}</div>
-         <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}</div>
+         <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}${dbHtml(dbFor(l, "ar"), l.arrReal, l.cancelled)}</div>
          ${l.msgs.map(m => `<div class="note">⚠︎ ${esc(m)}</div>`).join("")}`;
     return `${xfer}<div class="leg${walk ? " walk" : ""}" style="--c:${colorVar(l.type)}">
-      <div class="tm">${walk ? "" : timeHtml(l.depPlan, l.depReal, l.depDelay, l.rt)}</div><div class="rail"></div><div class="txt">${body}</div></div>`;
+      <div class="tm">${walk ? "" : timeHtml(l.depPlan, l.depReal, l.depDelay, l.rt) + dbHtml(dbFor(l, "dp"), l.depReal, l.cancelled)}</div><div class="rail"></div><div class="txt">${body}</div></div>`;
   }).join("");
 }
 function headHtml(c, ctx, isBest){
   const st = connStatus(c, ctx);
-  const dDel = c.anyRt ? diffMin(c.depReal, c.depPlan) : 0;
-  const aDel = c.anyRt ? diffMin(c.arrReal, c.arrPlan) : 0;
-  return `<div class="times">${fmt(c.depPlan)}${dlyHtml(dDel, c.anyRt)} → ${fmt(c.arrPlan)}${dlyHtml(aDel, c.anyRt)}</div>
+  return `<div class="times">${timeHtml(c.depPlan, c.depReal, null, c.anyRt)} → ${timeHtml(c.arrPlan, c.arrReal, null, c.anyRt)}</div>
       <div class="meta">${dateHtml(c.depPlan)}${diffMin(c.arrReal, c.depReal)} min · ${Math.max(0, c.vehicles.length - 1)}× Umstieg</div>
-      <div class="row2">${isBest ? '<span class="pill ok">Empfohlen</span>' : ""}<span class="pill ${st.cls}">${st.txt}</span>${c.legs.map(chip).join("")}<span class="sub">über ${esc(short(c.via))}</span></div>`;
+      <div class="row2">${isBest ? '<span class="pill ok">Empfohlen</span>' : ""}<span class="pill ${st.cls}">${st.txt}</span>${connDbDiffers(c) ? '<span class="pill warn" title="Die DB meldet für die S-Bahn eine andere Zeit als der MVV">DB weicht ab</span>' : ""}${c.legs.map(chip).join("")}<span class="sub">über ${esc(short(c.via))}</span></div>`;
 }
 function renderHero(c, ctx, nav){
   const el = $("hero");
@@ -731,7 +943,8 @@ function renderGantt(conns, best, ctx, viewChanged){
       s += `<rect x="0" y="${y}" width="${W}" height="${rowH - 4}" fill="color-mix(in srgb, var(--accent) 14%, transparent)"/>`;
       fixed += `<rect x="0" y="${y}" width="58" height="${rowH - 4}" fill="color-mix(in srgb, var(--accent) 14%, transparent)"/>`;
     }
-    fixed += `<text class="lbl" x="50" y="${y + 19}" text-anchor="end" ${st.cls === "bad" ? 'style="fill:var(--bad)"' : ""}>${fmt(c.depPlan)}</text>`;
+    const gLate = c.anyRt && diffMin(c.depReal, c.depPlan) > 0;
+    fixed += `<text class="lbl" x="50" y="${y + 19}" text-anchor="end" ${st.cls === "bad" || gLate ? 'style="fill:var(--bad)"' : ""}>${fmt(gLate ? c.depReal : c.depPlan)}</text>`;
     s += `<line x1="${x(c.depReal)}" x2="${x(c.arrReal)}" y1="${y + 15}" y2="${y + 15}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
     c.legs.forEach(l => {
       const x1 = x(l.depReal), x2 = Math.max(x(l.arrReal), x1 + 3);
@@ -740,7 +953,7 @@ function renderGantt(conns, best, ctx, viewChanged){
         s += `<line x1="${x1}" x2="${x2}" y1="${y + 15}" y2="${y + 15}" stroke="${fill}" stroke-width="4" stroke-dasharray="3 3"/>`;
       } else {
         s += `<rect x="${x1}" y="${y + 5}" width="${x2 - x1}" height="20" rx="4" fill="${fill}" ${l.cancelled ? 'opacity=".35"' : ""}/>`;
-        if (x2 - x1 > 30) s += `<text class="seglbl" x="${(x1 + x2) / 2}" y="${y + 19}" text-anchor="middle">${esc(l.line)}</text>`;
+        if (x2 - x1 > 36) s += `<text class="seglbl" x="${(x1 + x2) / 2}" y="${y + 19}" text-anchor="middle">${esc(l.line)}</text>`;
         if (l.rt && l.depDelay > 0) s += `<rect x="${x(l.depPlan)}" y="${y + 26}" width="${Math.max(2, x1 - x(l.depPlan))}" height="3" fill="var(--bad)"/>`;
       }
     });
@@ -831,6 +1044,48 @@ document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click"
   switchView();
 }));
 $("reload").addEventListener("click", () => load());
+
+// ---------- Einstellungen-Dialog ----------
+const dlg = $("settings");
+const hm = (h, m) => `${h}:${p2(m)}`;
+const minus = (h, m, d) => { const t = h * 60 + m - d; return hm(Math.floor(t / 60), ((t % 60) + 60) % 60); };
+function fillSettings(v){
+  $("setStart").value = v.startLead; $("setEnd").value = v.endLead;
+  $("setDbOn").checked = v.dbOn; $("setDbProxy").value = v.dbProxy; $("setDbId").value = v.dbId; $("setDbKey").value = v.dbKey;
+  $("setStartTime").textContent = hm(SCHOOL_START.h, SCHOOL_START.m);
+  $("setEndTime").textContent = hm(SCHOOL_END.h, SCHOOL_END.m);
+  previewSettings();
+}
+function readSettings(){
+  return {
+    startLead: clampInt($("setStart").value, 20, 240, DEFAULTS.startLead),
+    endLead: clampInt($("setEnd").value, 0, 120, DEFAULTS.endLead),
+    dbOn: $("setDbOn").checked, dbProxy: $("setDbProxy").value.trim(), dbId: $("setDbId").value.trim(), dbKey: $("setDbKey").value.trim()
+  };
+}
+function previewSettings(){
+  const v = readSettings();
+  $("setPreview").textContent = `Zur Schule: Abfahrten ab ${minus(SCHOOL_START.h, SCHOOL_START.m, v.startLead)} Uhr · Nach Hause: Abfahrten ab ${minus(SCHOOL_END.h, SCHOOL_END.m, v.endLead)} Uhr`;
+  const ready = v.dbProxy || (v.dbId && v.dbKey);
+  $("setDbState").textContent = !v.dbOn ? "DB-Abgleich ist aus." : ready ? (DB.status === "err" ? "Letzter Abgleich fehlgeschlagen. Schlüssel oder Proxy prüfen." : "DB-Abgleich ist eingerichtet.") : "Für den Abgleich fehlen Client-ID und API-Key oder eine Proxy-Adresse.";
+}
+$("settingsForm").addEventListener("input", previewSettings);
+$("openSettings").addEventListener("click", () => {
+  fillSettings(SET);
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+});
+const closeDlg = () => { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); };
+$("setCancel").addEventListener("click", closeDlg);
+$("setReset").addEventListener("click", () => { const v = readSettings(); fillSettings({...v, startLead: DEFAULTS.startLead, endLead: DEFAULTS.endLead}); });
+$("settingsForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = readSettings();
+  const dbChanged = v.dbProxy !== SET.dbProxy || v.dbId !== SET.dbId || v.dbKey !== SET.dbKey || v.dbOn !== SET.dbOn;
+  SET = v; saveSettings(v);
+  if (dbChanged){ DB.plans.clear(); DB.fchg.clear(); DB.res.clear(); DB.eva = {}; DB.status = null; try { localStorage.removeItem("schulweg-db-eva"); } catch(e){} }
+  closeDlg();
+  switchView();
+});
 $("hero").addEventListener("click", e => {
   const b = e.target.closest("[data-nav]");
   if (!b || b.disabled) return;
