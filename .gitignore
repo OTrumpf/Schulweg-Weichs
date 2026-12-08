@@ -1,0 +1,4 @@
+firmware/.pio/
+firmware/schulweg-logger/secrets.h
+firmware/test/build/
+.DS_Store
