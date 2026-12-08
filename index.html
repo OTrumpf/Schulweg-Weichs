@@ -456,8 +456,15 @@ function normalize(c){
   const risky = transfers.some(t => t.status === "bad");
   const tight = transfers.some(t => t.status === "warn");
   const sig = legs.filter(l => l.type !== "PEDESTRIAN").map(l => l.line + "@" + l.depPlan.getTime()).join("|");
+  // Start/Ende aus dem ersten bzw. letzten Fahrzeug ableiten: Fußwege davor/danach haben keine eigene Echtzeit
+  // (MVG schiebt sie teils schon mit der Verspätung mit), daher Soll und Ist über das Fahrzeug minus/plus Gehzeit
+  const fv = vehicles[0], lv = vehicles[vehicles.length - 1];
+  const preWalk = fv ? legs.slice(0, legs.indexOf(fv)).reduce((a, l) => a + l.dur, 0) : 0;
+  const postWalk = lv ? legs.slice(legs.indexOf(lv) + 1).reduce((a, l) => a + l.dur, 0) : 0;
+  const depPlan = fv ? addMin(fv.depPlan, -preWalk) : first.depPlan, depReal = fv ? addMin(fv.depReal, -preWalk) : first.depReal;
+  const arrPlan = lv ? addMin(lv.arrPlan, postWalk) : last.arrPlan, arrReal = lv ? addMin(lv.arrReal, postWalk) : last.arrReal;
   return { legs, vehicles, transfers, via, anyRt, cancelled, risky, tight, sig,
-    depPlan: first.depPlan, depReal: first.depReal, arrPlan: last.arrPlan, arrReal: last.arrReal,
+    depPlan, depReal, arrPlan, arrReal,
     firstVehicle: vehicles[0] || first };
 }
 
