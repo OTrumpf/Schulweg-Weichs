@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Schulweg">
+<meta name="apple-mobile-web-app-title" content="Schulweg dev">
 <meta name="theme-color" content="#f3f5f2">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<title>Schulweg Dachau–Weichs</title>
+<title>Schulweg (dev)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -160,6 +160,36 @@ dialog.settings::backdrop{background:rgba(0,0,0,.4)}
 .settings input[type=number]{width:90px}
 .settings .chk{flex-direction:row;align-items:center;gap:8px}
 .settings .hint{font-size:.8rem;color:var(--muted)}
+.settings form{max-height:calc(100dvh - 24px);overflow-y:auto}
+.stabs{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px}
+.stabs button{flex:1;border:0;background:transparent;color:var(--fg);font:600 .9rem var(--f-body);padding:8px 4px;border-radius:8px;cursor:pointer;min-width:0}
+.stabs button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.stabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spanel{display:flex;flex-direction:column;gap:14px}
+.spanel[hidden]{display:none}
+.stopfield{position:relative;display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.stoplist>.stopfield:last-of-type{border-bottom:0;padding-bottom:0}
+.stoprow{display:flex;gap:6px;align-items:flex-end}
+.stoprow label{flex:1;min-width:0}
+.stoprow .rm{flex:none;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:8px;padding:9px 10px;font:600 .85rem var(--f-body);cursor:pointer}
+.addstop{align-self:flex-start;border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:8px;padding:8px 12px;font:600 .9rem var(--f-body);cursor:pointer}
+.addstop[hidden]{display:none}
+h1#title{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em}
+h1#title .tsel{font:inherit;color:inherit;letter-spacing:inherit;background:transparent;border:0;border-bottom:2px dashed var(--accent);border-radius:0;padding:0 1.15em 0 0;margin:0;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235f9e1f'%3E%3Cpath d='M6.6 9.2a1 1 0 0 1 1.4-.1L12 12.6l4-3.5a1 1 0 1 1 1.3 1.5l-4.6 4a1 1 0 0 1-1.3 0l-4.6-4a1 1 0 0 1-.2-1.4z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:.9em}
+h1#title .tsel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1#title .tsel option{font:500 1rem var(--f-body);color:#000}
+.sugg{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.sugg[hidden]{display:none}
+.sugg button{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:600 .95rem var(--f-body);padding:9px 10px;cursor:pointer}
+.sugg li:last-child button{border-bottom:0}
+.sugg button:hover,.sugg button:focus-visible{background:var(--surface-2);outline:none}
+.sugg small{font:500 .78rem var(--f-body);color:var(--muted)}
+.sugg .msg{padding:9px 10px;font-size:.85rem;color:var(--muted)}
+.settings .chosen{font-size:.85rem;color:var(--ok);font-weight:600}
+.settings .chosen.warn{color:var(--warn)}
+.settings input[type=search],.settings input[type=time]{font:500 1rem var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.settings input[type=time]{width:130px}
 .settings .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .settings .btns button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 .9rem var(--f-body);padding:9px 14px;border-radius:8px;cursor:pointer}
 .settings .btns button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -202,8 +232,8 @@ footer a{color:inherit}
 <div class="wrap">
   <header>
     <div>
-      <h1 id="title">Dachau Bf → Realschule Weichs</h1>
-      <div class="sub" id="subtitle">S2 und Regionalbus, live aus dem MVV</div>
+      <h1 id="title">Schulweg</h1>
+      <div class="sub" id="subtitle">Live aus dem MVV</div>
     </div>
   </header>
 
@@ -257,25 +287,57 @@ footer a{color:inherit}
   <dialog class="settings" id="settings" aria-labelledby="settingsTitle">
     <form method="dialog" id="settingsForm">
       <h3 id="settingsTitle">Einstellungen</h3>
-      <fieldset>
-        <legend>Angezeigte Verbindungen</legend>
-        <label>Zur Schule: Verbindungen ab
-          <span class="inrow"><input type="number" id="setStart" min="20" max="240" step="5" inputmode="numeric" required> <span>min vor Schulbeginn (<span id="setStartTime"></span>)</span></span>
-        </label>
-        <label>Nach Hause: Verbindungen ab
-          <span class="inrow"><input type="number" id="setEnd" min="0" max="120" step="5" inputmode="numeric" required> <span>min vor Schulende (<span id="setEndTime"></span>)</span></span>
-        </label>
-        <div class="hint" id="setPreview"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Vergleich mit der Deutschen Bahn</legend>
-        <label class="chk"><input type="checkbox" id="setDbOn"> DB-Zeiten der S-Bahn abgleichen</label>
-        <div class="hint">Nutzt die kostenlose DB-Schnittstelle „OpenBoards“ (DB API Marketplace, Plan „Free“). DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. Entweder Client-ID und Client-Secret (API-Key) eintragen oder die Adresse eines eigenen Proxys, der die Schlüssel enthält. Die Angaben bleiben nur auf diesem Gerät.</div>
-        <label>Proxy-Adresse (optional)<input type="url" id="setDbProxy" placeholder="https://…workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label>DB Client-ID<input type="text" id="setDbId" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label>DB Client-Secret (API-Key)<input type="password" id="setDbKey" autocomplete="off"></label>
-        <div class="hint" id="setDbState"></div>
-      </fieldset>
+      <div class="stabs" role="tablist" aria-label="Einstellungen">
+        <button type="button" role="tab" id="stab-route" data-stab="route" aria-selected="true">Schulweg</button>
+        <button type="button" role="tab" id="stab-times" data-stab="times" aria-selected="false">Zeiten</button>
+        <button type="button" role="tab" id="stab-db" data-stab="db" aria-selected="false">DB-Vergleich</button>
+      </div>
+
+      <div class="spanel" id="sp-route" role="tabpanel" aria-labelledby="stab-route">
+        <fieldset>
+          <legend>Start (bis zu 3)</legend>
+          <div class="stoplist" id="listStart"></div>
+          <button type="button" class="addstop" id="addStart">+ weiterer Start</button>
+        </fieldset>
+        <fieldset>
+          <legend>Ziel (bis zu 3)</legend>
+          <div class="stoplist" id="listEnd"></div>
+          <button type="button" class="addstop" id="addEnd">+ weiteres Ziel</button>
+        </fieldset>
+        <div class="hint">„Zur Schule“ fährt vom Start zum Ziel, „Nach Hause“ zurück. Bei mehreren Punkten wechselst du über das Auswahlfeld in der Überschrift. Es werden nur Haltestellen aus der MVV-Fahrplanauskunft angeboten.</div>
+      </div>
+
+      <div class="spanel" id="sp-times" role="tabpanel" aria-labelledby="stab-times" hidden>
+        <fieldset>
+          <legend>Unterricht</legend>
+          <label>Schulbeginn<input type="time" id="setSchoolStart" required></label>
+          <label>Schulende<input type="time" id="setSchoolEnd" required></label>
+        </fieldset>
+        <fieldset>
+          <legend>Angezeigte Verbindungen</legend>
+          <label>Zur Schule: Verbindungen ab
+            <span class="inrow"><input type="number" id="setStart" min="20" max="240" step="5" inputmode="numeric" required> <span>min vor Schulbeginn</span></span>
+          </label>
+          <label>Nach Hause: Verbindungen ab
+            <span class="inrow"><input type="number" id="setEnd" min="0" max="120" step="5" inputmode="numeric" required> <span>min vor Schulende</span></span>
+          </label>
+          <div class="hint" id="setPreview"></div>
+        </fieldset>
+      </div>
+
+      <div class="spanel" id="sp-db" role="tabpanel" aria-labelledby="stab-db" hidden>
+        <fieldset>
+          <legend>Vergleich mit der Deutschen Bahn</legend>
+          <label class="chk"><input type="checkbox" id="setDbOn"> DB-Zeiten der S-Bahn abgleichen</label>
+          <div class="hint">Nutzt die kostenlose DB-Schnittstelle „OpenBoards“ (DB API Marketplace, Plan „Free“). DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. Entweder Client-ID und Client-Secret (API-Key) eintragen oder die Adresse eines eigenen Proxys, der die Schlüssel enthält. Die Angaben bleiben nur auf diesem Gerät.</div>
+          <label>Proxy-Adresse (optional)<input type="url" id="setDbProxy" placeholder="https://…workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label>DB Client-ID<input type="text" id="setDbId" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label>DB Client-Secret (API-Key)<input type="password" id="setDbKey" autocomplete="off"></label>
+          <div class="hint" id="setDbState"></div>
+        </fieldset>
+      </div>
+
+      <div class="hint" id="setError" role="alert" style="color:var(--bad)"></div>
       <div class="btns">
         <button type="button" id="setReset">Vorgaben</button>
         <button type="button" id="setCancel">Abbrechen</button>
@@ -294,32 +356,78 @@ footer a{color:inherit}
 (() => {
 "use strict";
 const API = "https://www.mvg.de/api/bgw-pt/v3";
-const STOPS = {
-  dachau: {id:"de:09174:6800", name:"Dachau Bahnhof"},
-  schule: {id:"de:09174:7324", name:"Weichs, Realschule"}
+// Vorgaben für Start, Ziel und Schulzeiten (alles unter „Einstellungen“ änderbar)
+const DEFAULT_STOPS = {
+  start: {id:"de:09174:6800", name:"Dachau Bahnhof", place:"Dachau"},
+  end: {id:"de:09174:7324", name:"Weichs, Realschule", place:"Weichs (Kr Dachau)"}
 };
-const SCHOOL_START = {h:7, m:55};
-const SCHOOL_END = {h:12, m:45};
+let SCHOOL_START = {h:7, m:55};
+let SCHOOL_END = {h:12, m:45};
 const ARRIVE_BUFFER = 5;   // Minuten vor Schulbeginn ankommen
 const LEAVE_BUFFER = 5;    // Minuten nach Schulende frühestens abfahren
 const DB_API = "https://apis.deutschebahn.com/db-api-marketplace/apis/open-boards/v1";
 
 // ---------- Einstellungen (localStorage) ----------
 // Vorgaben entsprechen dem bisherigen Verhalten: Verbindungen ab 110 min vor Schulbeginn (6:05) und ab 15 min vor Schulende (12:30)
-const SETTINGS_KEY = "schulweg-settings";
-const DEFAULTS = {startLead: 110, endLead: 15, dbOn: false, dbProxy: "", dbId: "", dbKey: ""};
+// Eigener Schlüssel für die Dev-Version; beim ersten Start werden die Werte der normalen Seite übernommen
+const SETTINGS_KEY = "schulweg-settings-dev";
+const SETTINGS_KEY_PROD = "schulweg-settings";
+const DEFAULTS = {startLead: 110, endLead: 15, schoolStart: "07:55", schoolEnd: "12:45", dbOn: false, dbProxy: "", dbId: "", dbKey: ""};
+const parseHM = (v, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "")); return m && +m[1] < 24 && +m[2] < 60 ? {h: +m[1], m: +m[2]} : d; };
+const timeStr = t => `${String(t.h).padStart(2, "0")}:${String(t.m).padStart(2, "0")}`;
+const MAX_STOPS = 3;
+function cleanStops(arr, def){
+  const out = [], seen = new Set();
+  (Array.isArray(arr) ? arr : []).forEach(o => { const c = cleanStop(o, null); if (c && !seen.has(c.id) && out.length < MAX_STOPS){ seen.add(c.id); out.push(c); } });
+  return out.length ? out : [def];
+}
+const cleanStop = (o, d) => (o && typeof o.id === "string" && /^de:09\d+:\d+/.test(o.id) && o.name) ? {id: o.id, name: String(o.name), place: String(o.place || "")} : d;
 const clampInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 function loadSettings(){
   let o = {};
-  try { o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch(e){ o = {}; }
+  try { o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(SETTINGS_KEY_PROD) || "{}") || {}; } catch(e){ o = {}; }
   return {
     startLead: clampInt(o.startLead, 20, 240, DEFAULTS.startLead),
     endLead: clampInt(o.endLead, 0, 120, DEFAULTS.endLead),
+    schoolStart: timeStr(parseHM(o.schoolStart, parseHM(DEFAULTS.schoolStart))),
+    schoolEnd: timeStr(parseHM(o.schoolEnd, parseHM(DEFAULTS.schoolEnd))),
+    startStops: cleanStops(o.startStops || (o.startStop ? [o.startStop] : null), DEFAULT_STOPS.start),
+    endStops: cleanStops(o.endStops || (o.endStop ? [o.endStop] : null), DEFAULT_STOPS.end),
+    startIdx: clampInt(o.startIdx, 0, MAX_STOPS - 1, 0), endIdx: clampInt(o.endIdx, 0, MAX_STOPS - 1, 0),
     dbOn: !!o.dbOn, dbProxy: String(o.dbProxy || ""), dbId: String(o.dbId || ""), dbKey: String(o.dbKey || "")
   };
 }
+function fixIdx(v){ v.startIdx = Math.min(v.startIdx, v.startStops.length - 1); v.endIdx = Math.min(v.endIdx, v.endStops.length - 1); return v; }
 function saveSettings(v){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch(e){} }
-let SET = loadSettings();
+let SET = fixIdx(loadSettings());
+const curStart = () => SET.startStops[SET.startIdx], curEnd = () => SET.endStops[SET.endIdx];
+function applyTimes(){ SCHOOL_START = parseHM(SET.schoolStart, {h:7, m:55}); SCHOOL_END = parseHM(SET.schoolEnd, {h:12, m:45}); }
+applyTimes();
+// Haltestellennamen für Überschrift: "Dachau Bahnhof" → "Dachau Bf", "Weichs, Realschule" → "Realschule Weichs"
+function stopTitle(name){
+  const n = String(name || "").replace(/\bBahnhof\b/g, "Bf").replace(/\bHauptbahnhof\b/g, "Hbf");
+  const i = n.indexOf(", ");
+  return i > 0 ? `${n.slice(i + 2)} ${n.slice(0, i)}` : n;
+}
+// Überschrift: Auswahlfeld statt Text, sobald es mehrere Start- bzw. Zielpunkte gibt
+let titleSig = "";
+function titlePart(kind){
+  const list = kind === "start" ? SET.startStops : SET.endStops, idx = kind === "start" ? SET.startIdx : SET.endIdx;
+  if (list.length < 2) return esc(stopTitle(list[0].name));
+  return `<select class="tsel" data-pick="${kind}" aria-label="${kind === "start" ? "Start wählen" : "Ziel wählen"}">${list.map((x, i) => `<option value="${i}"${i === idx ? " selected" : ""}>${esc(stopTitle(x.name))}</option>`).join("")}</select>`;
+}
+function updateTitle(hin){
+  if (hin == null) hin = state.dir === "hin";
+  const sig = JSON.stringify([hin, SET.startStops.map(x => x.id), SET.endStops.map(x => x.id), SET.startIdx, SET.endIdx]);
+  if (sig === titleSig) return;   // nicht neu zeichnen, solange sich nichts ändert (ein geöffnetes Auswahlfeld bliebe sonst nicht offen)
+  titleSig = sig;
+  $("title").innerHTML = hin ? `${titlePart("start")}<span aria-hidden="true">→</span>${titlePart("end")}` : `${titlePart("end")}<span aria-hidden="true">→</span>${titlePart("start")}`;
+}
+function updateLabels(){
+  $("when-start").textContent = "Schulbeginn " + `${SCHOOL_START.h}:${String(SCHOOL_START.m).padStart(2, "0")}`;
+  $("when-end").textContent = "Schulende " + `${SCHOOL_END.h}:${String(SCHOOL_END.m).padStart(2, "0")}`;
+  if (state.dir) updateTitle();
+}
 const TYPES = "SBAHN,REGIONAL_BUS,BUS,BAHN,UBAHN,TRAM,RUFTAXI";
 const REFRESH_MS = 60000;
 
@@ -473,8 +581,8 @@ function normalize(c){
 function plan(){
   const now = new Date();
   const hin = state.dir === "hin";
-  const from = hin ? STOPS.dachau.id : STOPS.schule.id;
-  const to = hin ? STOPS.schule.id : STOPS.dachau.id;
+  const from = hin ? curStart().id : curEnd().id;
+  const to = hin ? curEnd().id : curStart().id;
   const q = [];
   let ctx = {};
   if (state.when === "now"){
@@ -904,9 +1012,9 @@ function mountMaps(){
 
 function render(viewChanged){
   const hin = state.dir === "hin";
-  $("title").textContent = hin ? "Dachau Bf → Realschule Weichs" : "Realschule Weichs → Dachau Bf";
+  updateTitle(hin);
   const ctx = state.ctx;
-  let sub = "S2 und Regionalbus, live aus dem MVV";
+  let sub = "Live aus dem MVV";
   if (ctx.mode === "start") sub = `${fmtDay(ctx.day)}: Ankunft bis ${fmt(ctx.latest)} (Schulbeginn ${fmt(ctx.deadline)})`;
   if (ctx.mode === "end") sub = `${fmtDay(ctx.day)}: Abfahrt ab ${fmt(ctx.earliest)} (Schulende ${fmt(ctx.end)})`;
   $("subtitle").textContent = sub;
@@ -1059,7 +1167,7 @@ function renderList(conns, best, ctx){
 
 function renderBoard(){
   const hin = state.dir === "hin";
-  $("boardTitle").textContent = hin ? "Live-Abfahrten Dachau Bahnhof" : "Live-Abfahrten Weichs, Realschule";
+  $("boardTitle").textContent = "Live-Abfahrten " + (hin ? curStart().name : curEnd().name);
   const el = $("board");
   if (state.board === null){ el.innerHTML = `<div class="empty" style="padding:12px">Abfahrtstafel gerade nicht verfügbar.</div>`; return; }
   if (!state.board.length){ el.innerHTML = `<div class="empty" style="padding:12px">Keine passenden Abfahrten in nächster Zeit.</div>`; return; }
@@ -1091,7 +1199,7 @@ function applyAuto(){
 }
 function switchView(){
   document.body.classList.add("stale");
-  $("title").textContent = state.dir === "hin" ? "Dachau Bf → Realschule Weichs" : "Realschule Weichs → Dachau Bf";
+  updateTitle(state.dir === "hin");
   state.loading = true; syncButtons();
   load();
 }
@@ -1112,20 +1220,135 @@ document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click"
   switchView();
 }));
 $("reload").addEventListener("click", () => load());
+// Start/Ziel über die Auswahlfelder in der Überschrift wechseln
+$("title").addEventListener("change", e => {
+  const sel = e.target.closest("select[data-pick]");
+  if (!sel) return;
+  const i = clampInt(sel.value, 0, MAX_STOPS - 1, 0);
+  if (sel.dataset.pick === "start") SET.startIdx = Math.min(i, SET.startStops.length - 1); else SET.endIdx = Math.min(i, SET.endStops.length - 1);
+  saveSettings(SET);
+  state.pickSig = null;
+  titleSig = "";
+  switchView();
+});
 
 // ---------- Einstellungen-Dialog ----------
 const dlg = $("settings");
 const hm = (h, m) => `${h}:${p2(m)}`;
 const minus = (h, m, d) => { const t = h * 60 + m - d; return hm(Math.floor(t / 60), ((t % 60) + 60) % 60); };
+let draftStops = {start: [], end: []};   // im Dialog bearbeitete Haltestellen (null = noch nicht gewählt), erst mit „Speichern“ übernommen
+const KIND_LABEL = {start: "Start", end: "Ziel"};
+function renderStopList(kind){
+  const box = $(kind === "start" ? "listStart" : "listEnd"), list = draftStops[kind];
+  box.innerHTML = list.map((c, i) => `<div class="stopfield" data-kind="${kind}" data-i="${i}">
+      <div class="stoprow"><label>${KIND_LABEL[kind]} ${list.length > 1 ? i + 1 : ""} (MVV)<input type="search" value="${esc(c ? c.name : "")}" placeholder="Haltestelle suchen …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>${list.length > 1 ? `<button type="button" class="rm" aria-label="Entfernen">✕</button>` : ""}</div>
+      <ul class="sugg" hidden></ul><div class="chosen"></div></div>`).join("");
+  box.querySelectorAll(".stopfield").forEach(showChosen);
+  $(kind === "start" ? "addStart" : "addEnd").hidden = list.length >= MAX_STOPS;
+}
+function showChosen(row){
+  const c = draftStops[row.dataset.kind][+row.dataset.i], input = row.querySelector("input"), chosen = row.querySelector(".chosen");
+  if (!c){ chosen.className = "chosen warn"; chosen.textContent = "Bitte eine Haltestelle suchen und aus der Liste wählen."; return; }
+  const differs = input.value.trim() !== c.name;
+  chosen.className = "chosen" + (differs ? " warn" : "");
+  chosen.textContent = differs ? `Noch nicht übernommen. Bitte aus der Liste wählen. Aktuell: ${c.name}` : `Gewählt: ${c.name}${c.place && !c.name.includes(c.place.split(" ")[0]) ? " (" + c.place + ")" : ""}`;
+}
+
+// Haltestellensuche: MVG-Fahrplanauskunft (deckt den MVV ab); nur Haltestellen, keine Adressen oder Orte
+const TYPE_NAMES = {SBAHN: "S-Bahn", UBAHN: "U-Bahn", TRAM: "Tram", BUS: "Bus", REGIONAL_BUS: "Regionalbus", BAHN: "Bahn"};
+async function searchStops(q, signal){
+  const r = await fetch(`${API}/locations?query=${encodeURIComponent(q)}`, {signal, headers: {"Accept": "application/json"}});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  const arr = Array.isArray(j) ? j : (j && (j.locations || j.results)) || [];
+  const seen = new Set(), out = [];
+  for (const it of arr){
+    const id = it.globalId || it.stationGlobalId;
+    if (!id || seen.has(id) || (it.type && it.type !== "STATION") || !/^de:09\d+:\d+/.test(id)) continue;
+    seen.add(id);
+    out.push({id, name: it.name || it.place || id, place: it.place || "", types: (it.transportTypes || []).map(t => TYPE_NAMES[t] || "").filter(Boolean)});
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+const search = {timer: null, ctrl: null, seq: 0};
+const hideSugg = row => { const u = row.querySelector(".sugg"); u.hidden = true; u.innerHTML = ""; u._items = []; };
+function pickStop(row, it){
+  draftStops[row.dataset.kind][+row.dataset.i] = {id: it.id, name: it.name, place: it.place};
+  row.querySelector("input").value = it.name; hideSugg(row); showChosen(row);
+}
+function renderSugg(row, items){
+  const u = row.querySelector(".sugg");
+  u.innerHTML = items.length ? items.map((it, i) => `<li><button type="button" data-i="${i}">${esc(it.name)}<small>${esc([it.place && !it.name.includes(it.place.split(" ")[0]) ? it.place : "", it.types.join(" · ")].filter(Boolean).join(" · "))}</small></button></li>`).join("") : `<li class="msg">Keine Haltestelle gefunden.</li>`;
+  u._items = items; u.hidden = false;
+}
+function onStopInput(row){
+  showChosen(row);
+  clearTimeout(search.timer);
+  const q = row.querySelector("input").value.trim();
+  if (q.length < 2){ hideSugg(row); return; }
+  search.timer = setTimeout(async () => {
+    const my = ++search.seq;
+    if (search.ctrl) search.ctrl.abort();
+    const ctrl = search.ctrl = new AbortController();
+    const kill = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const items = await searchStops(q, ctrl.signal);
+      if (my === search.seq) renderSugg(row, items);
+    } catch(e){
+      if (my !== search.seq) return;
+      const u = row.querySelector(".sugg"); u.innerHTML = `<li class="msg">Suche gerade nicht möglich (${esc(e && e.message || e)}).</li>`; u._items = []; u.hidden = false;
+    } finally { clearTimeout(kill); }
+  }, 300);
+}
+for (const kind of ["start", "end"]){
+  const box = $(kind === "start" ? "listStart" : "listEnd");
+  box.addEventListener("input", e => { const row = e.target.closest(".stopfield"); if (row && e.target.matches("input")) onStopInput(row); });
+  box.addEventListener("keydown", e => {
+    const row = e.target.closest(".stopfield"); if (!row) return;
+    const u = row.querySelector(".sugg"), bs = [...u.querySelectorAll("button")];
+    if (e.target.matches("input")){
+      if (e.key === "Enter"){ e.preventDefault(); if (!u.hidden && u._items && u._items[0]) pickStop(row, u._items[0]); }
+      else if (e.key === "ArrowDown" && bs[0]){ e.preventDefault(); bs[0].focus(); }
+    } else {
+      const i = bs.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && bs[i + 1]){ e.preventDefault(); bs[i + 1].focus(); }
+      if (e.key === "ArrowUp"){ e.preventDefault(); (bs[i - 1] || row.querySelector("input")).focus(); }
+    }
+  });
+  box.addEventListener("click", e => {
+    const row = e.target.closest(".stopfield"); if (!row) return;
+    const b = e.target.closest("button[data-i]");
+    if (b){ const u = row.querySelector(".sugg"); if (u._items) pickStop(row, u._items[+b.dataset.i]); return; }
+    if (e.target.closest(".rm")){ draftStops[kind].splice(+row.dataset.i, 1); renderStopList(kind); }
+  });
+  $(kind === "start" ? "addStart" : "addEnd").addEventListener("click", () => {
+    if (draftStops[kind].length >= MAX_STOPS) return;
+    draftStops[kind].push(null); renderStopList(kind);
+    const ins = $(kind === "start" ? "listStart" : "listEnd").querySelectorAll("input"); ins[ins.length - 1].focus();
+  });
+}
+
+function showSettingsTab(t){
+  document.querySelectorAll("[data-stab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.stab === t)));
+  for (const k of ["route", "times", "db"]) $("sp-" + k).hidden = k !== t;
+}
+document.querySelectorAll("[data-stab]").forEach(b => b.addEventListener("click", () => showSettingsTab(b.dataset.stab)));
+const activeSettingsTab = () => (document.querySelector("[data-stab][aria-selected=true]") || {dataset: {stab: "route"}}).dataset.stab;
+
 function fillSettings(v){
+  draftStops = {start: [...v.startStops], end: [...v.endStops]};
+  renderStopList("start"); renderStopList("end");
+  $("setSchoolStart").value = v.schoolStart; $("setSchoolEnd").value = v.schoolEnd;
   $("setStart").value = v.startLead; $("setEnd").value = v.endLead;
   $("setDbOn").checked = v.dbOn; $("setDbProxy").value = v.dbProxy; $("setDbId").value = v.dbId; $("setDbKey").value = v.dbKey;
-  $("setStartTime").textContent = hm(SCHOOL_START.h, SCHOOL_START.m);
-  $("setEndTime").textContent = hm(SCHOOL_END.h, SCHOOL_END.m);
+  $("setError").textContent = "";
   previewSettings();
 }
 function readSettings(){
   return {
+    startStops: draftStops.start.filter(Boolean), endStops: draftStops.end.filter(Boolean),
+    schoolStart: $("setSchoolStart").value, schoolEnd: $("setSchoolEnd").value,
     startLead: clampInt($("setStart").value, 20, 240, DEFAULTS.startLead),
     endLead: clampInt($("setEnd").value, 0, 120, DEFAULTS.endLead),
     dbOn: $("setDbOn").checked, dbProxy: $("setDbProxy").value.trim(), dbId: $("setDbId").value.trim(), dbKey: $("setDbKey").value.trim()
@@ -1141,23 +1364,40 @@ function dbErrText(e){
 }
 function previewSettings(){
   const v = readSettings();
-  $("setPreview").textContent = `Zur Schule: Abfahrten ab ${minus(SCHOOL_START.h, SCHOOL_START.m, v.startLead)} Uhr · Nach Hause: Abfahrten ab ${minus(SCHOOL_END.h, SCHOOL_END.m, v.endLead)} Uhr`;
+  const st = parseHM(v.schoolStart, SCHOOL_START), en = parseHM(v.schoolEnd, SCHOOL_END);
+  $("setPreview").textContent = `Zur Schule: Abfahrten ab ${minus(st.h, st.m, v.startLead)} Uhr · Nach Hause: Abfahrten ab ${minus(en.h, en.m, v.endLead)} Uhr`;
   const ready = v.dbProxy || (v.dbId && v.dbKey);
   $("setDbState").textContent = !v.dbOn ? "DB-Abgleich ist aus." : ready ? (DB.status === "err" ? dbErrText(DB.lastErr) : "DB-Abgleich ist eingerichtet.") : "Für den Abgleich fehlen Client-ID und API-Key oder eine Proxy-Adresse.";
 }
 $("settingsForm").addEventListener("input", previewSettings);
 $("openSettings").addEventListener("click", () => {
   fillSettings(SET);
+  showSettingsTab("route");
   if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
 });
 const closeDlg = () => { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); };
 $("setCancel").addEventListener("click", closeDlg);
-$("setReset").addEventListener("click", () => { const v = readSettings(); fillSettings({...v, startLead: DEFAULTS.startLead, endLead: DEFAULTS.endLead}); });
+$("setReset").addEventListener("click", () => {
+  const t = activeSettingsTab(), v = readSettings();
+  if (t === "route") fillSettings({...v, startStops: [DEFAULT_STOPS.start], endStops: [DEFAULT_STOPS.end]});
+  else if (t === "times") fillSettings({...v, schoolStart: DEFAULTS.schoolStart, schoolEnd: DEFAULTS.schoolEnd, startLead: DEFAULTS.startLead, endLead: DEFAULTS.endLead});
+  else fillSettings({...v, dbOn: false, dbProxy: "", dbId: "", dbKey: ""});
+});
 $("settingsForm").addEventListener("submit", e => {
   e.preventDefault();
-  const v = readSettings();
+  const v = readSettings(), err = $("setError");
+  if (!parseHM(v.schoolStart) || !parseHM(v.schoolEnd)){ err.textContent = "Bitte Schulbeginn und Schulende als Uhrzeit angeben."; showSettingsTab("times"); return; }
+  const dedupe = l => l.filter((x, i) => l.findIndex(y => y.id === x.id) === i);
+  v.startStops = dedupe(v.startStops); v.endStops = dedupe(v.endStops);
+  if (!v.startStops.length || !v.endStops.length){ err.textContent = "Bitte mindestens einen Start und ein Ziel wählen."; showSettingsTab("route"); return; }
+  if (draftStops.start.some(x => !x) || draftStops.end.some(x => !x)){ err.textContent = "Ein Suchfeld ist leer. Bitte eine Haltestelle wählen oder das Feld entfernen."; showSettingsTab("route"); return; }
+  if (v.startStops.some(a => v.endStops.some(b => b.id === a.id))){ err.textContent = "Eine Haltestelle kann nicht gleichzeitig Start und Ziel sein."; showSettingsTab("route"); return; }
+  // bisherige Auswahl beibehalten, solange die Haltestelle noch in der Liste ist
+  const keep = (list, cur) => Math.max(0, list.findIndex(x => x.id === cur.id));
+  v.startIdx = keep(v.startStops, curStart()); v.endIdx = keep(v.endStops, curEnd());
   const dbChanged = v.dbProxy !== SET.dbProxy || v.dbId !== SET.dbId || v.dbKey !== SET.dbKey || v.dbOn !== SET.dbOn;
-  SET = v; saveSettings(v);
+  SET = v; saveSettings(v); applyTimes(); updateLabels(); titleSig = "";
+  state.pickSig = null;
   if (dbChanged){ DB.cache.clear(); DB.res.clear(); DB.status = null; DB.lastErr = null; try { localStorage.removeItem("schulweg-db-eva"); } catch(e){} }
   closeDlg();
   switchView();
@@ -1187,6 +1427,7 @@ let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTime
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !applyAuto()) load(); });
 
 autoDefaults();
+updateLabels();
 syncButtons();
 if (geoAllowedBefore()) startGeo();
 load();
