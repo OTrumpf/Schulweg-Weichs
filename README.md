@@ -1,8 +1,8 @@
-# Schulweg Weichs
+# MVV-Schulweg
 
 Live-Seite für den täglichen Schulweg mit dem MVV: S-Bahn und Bus von Dachau Hauptbahnhof zur Realschule Weichs (und zurück). Die Seite zeigt immer die beste Verbindung samt Alternativen, Umstiege, Fußwege, Verspätungen und eine Karte.
 
-**Aufrufen:** https://otrumpf.github.io/Schulweg-Weichs/ (Safari auf iPhone/iPad, aber auch jeder andere Browser am Handy oder Computer). Über „Zum Home-Bildschirm“ lässt sich die Seite wie eine App ablegen (Symbol: `apple-touch-icon.png`).
+**Aufrufen:** https://otrumpf.github.io/MVV-Schulweg/ (Safari auf iPhone/iPad, aber auch jeder andere Browser am Handy oder Computer). Über „Zum Home-Bildschirm“ lässt sich die Seite wie eine App ablegen (Symbol: `apple-touch-icon.png`).
 
 ## Funktionen
 
@@ -49,7 +49,7 @@ Als `file://` geöffnet blockiert der MVG-Server die Abfrage. Auf dem Mac starte
 | Datei | Zweck |
 | --- | --- |
 | `index.html` | die komplette Seite (HTML, CSS, JavaScript in einer Datei) |
-| `index-dev.html` | identische Kopie, Entwicklungsvariante unter `…/index-dev.html`; Änderungen werden hier zuerst gemacht |
+| `index-dev.html` | identische Kopie, Entwicklungsvariante unter `…/MVV-Schulweg/index-dev.html`; Änderungen werden hier zuerst gemacht |
 | `db-proxy/worker.js` | optionaler Cloudflare-Worker-Proxy für OpenBoards |
 | `Schulweg starten.command` | lokaler Start auf dem Mac |
 | `icon.svg`, `apple-touch-icon.png` | Symbole für Browser und Home-Bildschirm |
