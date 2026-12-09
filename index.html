@@ -2953,7 +2953,7 @@ for (const kind of ["start", "end"]){
 }
 
 function renderQr(){
-  const url = location.protocol.startsWith("http") ? location.href.split("#")[0].split("?")[0] : "https://otrumpf.github.io/Schulweg-Weichs/";
+  const url = location.protocol.startsWith("http") ? location.href.split("#")[0].split("?")[0] : "https://otrumpf.github.io/MVV-Schulweg/";
   $("qrUrl").textContent = url;
   try {
     const q = qrcode(0, "M"); q.addData(url); q.make();

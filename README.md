@@ -1,6 +1,6 @@
-# Schulweg-Weichs
+# MVV-Schulweg
 
-Open in a browser on a mobile phone, desktop or computer: https://otrumpf.github.io/Schulweg-Weichs/
+Open in a browser on a mobile phone, desktop or computer: https://otrumpf.github.io/MVV-Schulweg/
 
 ## Einstellungen (Zahnrad)
 
@@ -20,4 +20,4 @@ Die Seite nutzt die DB-Schnittstelle **OpenBoards** (DB InfraGO, Nachfolger von 
 
 ## Dev-Version
 
-`index-dev.html` ist die Entwicklungsversion (https://otrumpf.github.io/Schulweg-Weichs/index-dev.html) mit Einstellungen in drei Tabs: **Schulweg** (bis zu 3 Start- und 3 Ziel-Haltestellen per MVV-Suche; bei mehreren wechselt ein Auswahlfeld in der Überschrift), **Zeiten** (Schulbeginn, Schulende, Vorlaufzeiten) und **DB-Vergleich**. Sie speichert unter einem eigenen Schlüssel (`schulweg-settings-dev`) und übernimmt beim ersten Start die Werte der normalen Seite. `index.html` bleibt unverändert.
+`index-dev.html` ist die Entwicklungsversion (https://otrumpf.github.io/MVV-Schulweg/index-dev.html) mit Einstellungen in drei Tabs: **Schulweg** (bis zu 3 Start- und 3 Ziel-Haltestellen per MVV-Suche; bei mehreren wechselt ein Auswahlfeld in der Überschrift), **Zeiten** (Schulbeginn, Schulende, Vorlaufzeiten) und **DB-Vergleich**. Sie speichert unter einem eigenen Schlüssel (`schulweg-settings-dev`) und übernimmt beim ersten Start die Werte der normalen Seite. `index.html` bleibt unverändert.
