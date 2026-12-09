@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schulweg dev">
+<meta name="theme-color" content="#f3f5f2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<title>Schulweg (dev)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: eine Spalte wie eine Fahrplan-App: Steuerung oben, empfohlene Verbindung, Zeitstrahl aller Alternativen, Karten, Live-Abfahrten */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --surface-2:#e9ede7; --fg:#172019; --muted:#5d6a60; --line:#d3dad1;
+  --s2:#5f9e1f; --bus:#1d6e86; --walk:#8a958c;
+  --ok:#2f7d32; --warn:#b36b00; --bad:#c62828; --accent:#5f9e1f; --ubahn:#0065ae; --tram:#d60f26; --tile-filter:none; --me:#1a73e8;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101512; --surface:#18201b; --surface-2:#222b25; --fg:#e7ede8; --muted:#9aa79d; --line:#2f3a33;
+  --s2:#86c24a; --bus:#4fb3cf; --walk:#7d8a80; --ok:#6cc070; --warn:#f0a646; --bad:#ff6b6b; --accent:#86c24a; --ubahn:#4d9be0; --tram:#ff5a6e; --tile-filter:brightness(.72) contrast(1.15) saturate(.8); --me:#4c9bff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101512; --surface:#18201b; --surface-2:#222b25; --fg:#e7ede8; --muted:#9aa79d; --line:#2f3a33;
+  --s2:#86c24a; --bus:#4fb3cf; --walk:#7d8a80; --ok:#6cc070; --warn:#f0a646; --bad:#ff6b6b; --accent:#86c24a; --ubahn:#4d9be0; --tram:#ff5a6e; --tile-filter:brightness(.72) contrast(1.15) saturate(.8); --me:#4c9bff; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);font-variant-numeric:tabular-nums;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 8px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:1.75rem;line-height:1.1}
+h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:.9rem}
+.plat{display:inline-block;white-space:nowrap}
+.seg{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--fg);font:600 .9rem var(--f-body);padding:9px 6px;border-radius:8px;cursor:pointer;min-width:0}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button:focus-visible,.icon:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.controls{display:flex;flex-direction:column;gap:8px}
+.status{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.icon{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 10px;font:600 .85rem var(--f-body);cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.load{background:var(--warn);animation:pulse 1s infinite}
+.dot.err{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.dot.load{animation:none}}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.hero .tag{font:700 .75rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.bigtimes{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--f-display);font-weight:700}
+.bigtimes .t{font-size:2.6rem;line-height:1}
+.bigtimes .arrow{color:var(--muted);font-size:1.6rem}
+.countdown{font:600 1rem var(--f-body)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font:700 1.05rem var(--f-display);letter-spacing:.03em;color:#fff;border-radius:6px;padding:2px 9px;line-height:1.25}
+.chip.SBAHN{background:var(--s2)} .chip.BUS,.chip.REGIONAL_BUS{background:var(--bus)} .chip.other{background:var(--muted)}
+.chip.PEDESTRIAN{background:transparent;color:var(--muted);border:1px dashed var(--walk);font-weight:600;font-size:.85rem}
+.delay{font-weight:700;font-size:.85em}
+.delay.ok{color:var(--ok)} .delay.late{color:var(--warn)} .delay.bad{color:var(--bad)} .delay.none{color:var(--muted);font-weight:500}
+.plan{color:var(--muted);text-decoration:line-through;font-weight:500;font-size:.8em;margin-left:3px}
+.pill{display:inline-block;font:700 .72rem var(--f-body);letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.info{background:var(--surface-2);color:var(--muted)}
+/* Zeitstrahl */
+.gantt{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px 6px;overflow-x:auto}
+.gantt text{font-family:var(--f-body);font-size:11px;fill:var(--muted)}
+.gantt .lbl{font-family:var(--f-display);font-size:13px;font-weight:700;fill:var(--fg)}
+.gantt .seglbl{font-family:var(--f-display);font-size:14px;font-weight:700;fill:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);padding:6px 8px 2px}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* Karten */
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card.best{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.dim{opacity:.62}
+.card summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.card summary::-webkit-details-marker{display:none}
+.card .times{font:700 1.35rem var(--f-display)}
+.card .meta{font-size:.85rem;color:var(--muted);text-align:right}
+.meta .ddate{font-weight:700;color:var(--fg);white-space:nowrap;margin-bottom:2px}
+.card .row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.legs{border-top:1px solid var(--line);padding:6px 14px 12px;display:flex;flex-direction:column}
+.leg{display:grid;grid-template-columns:76px 14px 1fr;gap:0 10px;min-width:0}
+.leg .tm{font:600 .95rem var(--f-display);text-align:right;padding-top:6px;white-space:nowrap}
+.leg .rail{position:relative}
+.leg .rail::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--c,var(--walk))}
+.leg.walk .rail::before{background:repeating-linear-gradient(var(--walk) 0 4px,transparent 4px 8px)}
+.leg .txt{padding:6px 0;min-width:0}
+.leg .stn{font-weight:600}
+.leg .dir{font-size:.85rem;color:var(--muted)}
+.xfer{margin:4px 0 4px 86px;font-size:.85rem}
+.xplan{margin:6px 0 0}
+.xplan{margin:0}
+.xplan>summary{list-style:none;cursor:pointer;display:inline-block;padding:2px 0}
+.xplan>summary::-webkit-details-marker{display:none}
+.xplan>summary .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 10px;text-transform:none;letter-spacing:.01em;font-size:.8rem}
+.caret{width:22px;height:22px;flex:none;transition:transform .15s}
+.xplan[open]>summary .caret{transform:rotate(180deg)}
+.xplan>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.caret{transition:none}}
+.xsteps{margin:6px 0 0;padding:0;list-style:none;font-size:.85rem;display:flex;flex-direction:column;gap:3px}
+.xsteps .sub{font-size:.8rem}
+.note{font-size:.82rem;color:var(--warn);margin-top:2px}
+/* Abfahrten */
+.board{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.board table{width:100%;border-collapse:collapse;font-size:.92rem}
+.board td,.board th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.board th{font:600 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.board tr:last-child td{border-bottom:0}
+.board td.r{text-align:right;white-space:nowrap}
+.err{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border:1px solid var(--bad);color:var(--fg);border-radius:12px;padding:12px 14px}
+.empty{color:var(--muted);padding:12px 2px}
+
+/* Umschalter: Lade-Kreis */
+.seg button{position:relative;transition:background .15s}
+.seg button.busy::after{content:"";display:inline-block;width:.85em;height:.85em;margin-left:.45em;vertical-align:-.12em;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stale #hero,.stale #gantt,.stale #list,.stale #board{opacity:.45;transition:opacity .15s}
+@media (prefers-reduced-motion:reduce){.seg button.busy::after{animation-duration:2s}}
+/* Zeitstrahl scrollbar */
+.gantt{padding:10px 0 4px}
+.gwrap{display:flex;align-items:flex-start}
+.gfix{flex:none;border-right:1px solid var(--line);background:var(--surface)}
+.gscroll{flex:1;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.gscroll svg,.gfix svg{display:block}
+.gantt .axis{font-size:13px;font-weight:600;fill:var(--fg)}
+.gantt .axis.minor{font-size:11px;font-weight:500;fill:var(--muted)}
+.ghint{font-size:.78rem;color:var(--muted);padding:2px 12px 0}
+/* Zeiten: bei Verspätung effektive Zeit rot, Planzeit in normaler Farbe daneben */
+.rt-late{color:var(--bad);font-weight:700}
+.t-plan{font-weight:500;font-size:.8em;margin-left:4px;white-space:nowrap}
+.tm .t-plan{display:block;margin-left:0;font-size:.82em;line-height:1.1}
+.dbt{display:inline-block;font:600 .72rem var(--f-body);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:1px}
+.tm .dbt{display:block;margin:2px 0 0 auto;width:max-content}
+/* Einstellungen */
+.dirrow{display:flex;gap:8px;align-items:stretch}
+.dirrow .seg{flex:1}
+.gear{flex:none;width:44px;border:0;background:var(--surface-2);color:var(--fg);border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0}
+.gear svg{width:24px;height:24px}
+.gear:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dialog.settings{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog.settings::backdrop{background:rgba(0,0,0,.4)}
+.settings form{display:flex;flex-direction:column;gap:14px;padding:18px}
+.settings h3{font:700 1.25rem var(--f-display);margin:0}
+.settings fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:10px}
+.settings legend{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 4px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.settings .inrow{display:flex;align-items:center;gap:8px}
+.settings input[type=number],.settings input[type=text],.settings input[type=password],.settings input[type=url]{font:500 1rem var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.settings input[type=number]{width:90px}
+.settings .chk{flex-direction:row;align-items:center;gap:8px}
+.settings .hint{font-size:.8rem;color:var(--muted)}
+.settings form{max-height:calc(100dvh - 24px);overflow-y:auto}
+.stabs{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px}
+.stabs button{flex:1;border:0;background:transparent;color:var(--fg);font:600 .9rem var(--f-body);padding:8px 4px;border-radius:8px;cursor:pointer;min-width:0}
+.stabs button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.stabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spanel{display:flex;flex-direction:column;gap:14px}
+.spanel[hidden]{display:none}
+.stopfield{position:relative;display:flex;flex-direction:column;gap:4px}
+.sugg{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.sugg[hidden]{display:none}
+.sugg button{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:600 .95rem var(--f-body);padding:9px 10px;cursor:pointer}
+.sugg li:last-child button{border-bottom:0}
+.sugg button:hover,.sugg button:focus-visible{background:var(--surface-2);outline:none}
+.sugg small{font:500 .78rem var(--f-body);color:var(--muted)}
+.sugg .msg{padding:9px 10px;font-size:.85rem;color:var(--muted)}
+.settings .chosen{font-size:.85rem;color:var(--ok);font-weight:600}
+.settings .chosen.warn{color:var(--warn)}
+.settings input[type=search],.settings input[type=time]{font:500 1rem var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.settings input[type=time]{width:130px}
+.settings .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.settings .btns button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 .9rem var(--f-body);padding:9px 14px;border-radius:8px;cursor:pointer}
+.settings .btns button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero .card-head{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.hero .legs{border-top:1px solid var(--line);padding:6px 0 0;margin-top:2px}
+.hero .times{font:700 1.9rem/1.1 var(--f-display)}
+.hero .meta{font-size:.85rem;color:var(--muted);text-align:right}
+.hero .row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* Karte */
+.mapbox{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.map{height:260px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2);z-index:0}
+.map .leaflet-tile-pane{filter:var(--tile-filter)}
+.map .leaflet-tooltip{font:600 12px var(--f-body)}
+.map .dirarrow{background:none;border:0}
+.map .dirarrow svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.maplegend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
+.maplegend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.maplegend b{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--fg);background:var(--surface);margin-right:5px;vertical-align:-1px}
+.mapnote{font-size:.8rem;color:var(--muted)}
+.locbtn{width:34px;height:34px;display:grid;place-items:center;background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:6px;cursor:pointer;color:#333;padding:0}
+.locbtn svg{width:18px;height:18px}
+.locbtn.on{color:var(--me)}
+.locbtn.wait svg{animation:spin 1s linear infinite}
+.maplegend s{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--me);border:2px solid #fff;box-shadow:0 0 0 1px var(--me);margin-right:5px;vertical-align:-1px;text-decoration:none}
+.tabs{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px;margin-top:4px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--fg);font:600 .9rem var(--f-body);padding:9px 4px;border-radius:8px;cursor:pointer;min-width:0}
+.tabs button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabpanel{display:flex;flex-direction:column;gap:22px}
+.tabpanel[hidden]{display:none}
+.hero .tagrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hero .nav{display:flex;gap:6px}
+.hero .nav button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 .85rem var(--f-body);padding:6px 12px;border-radius:8px;cursor:pointer}
+.hero .nav button:disabled{opacity:.4;cursor:default}
+footer{color:var(--muted);font-size:.78rem;line-height:1.5}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Schulweg</h1>
+      <div class="sub" id="subtitle">Live aus dem MVV</div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="dirrow">
+      <div class="seg" role="group" aria-label="Richtung">
+        <button id="dir-hin" type="button" data-dir="hin">Zur Schule</button>
+        <button id="dir-rueck" type="button" data-dir="rueck">Nach Hause</button>
+      </div>
+      <button class="gear" id="openSettings" type="button" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div class="seg" role="group" aria-label="Zeitpunkt">
+      <button id="when-now" type="button" data-when="now">Jetzt</button>
+      <button id="when-start" type="button" data-when="start">Schulbeginn 7:55</button>
+      <button id="when-end" type="button" data-when="end">Schulende 12:45</button>
+    </div>
+    <div class="status"><span class="dot load" id="dot"></span><span id="statusText">Lade Verbindungen …</span><span style="flex:1"></span><button class="icon" id="reload" type="button">Aktualisieren</button></div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" id="tabbtn-best" data-tab="best" aria-selected="true">Beste Verbindung</button>
+    <button type="button" role="tab" id="tabbtn-gantt" data-tab="gantt" aria-selected="false">Zeitplan</button>
+    <button type="button" role="tab" id="tabbtn-all" data-tab="all" aria-selected="false">Alle Verbindungen</button>
+  </div>
+
+  <div class="tabpanel" id="tab-best" role="tabpanel" aria-labelledby="tabbtn-best">
+    <section class="hero" id="hero" aria-live="polite">
+      <div class="tag">Beste Verbindung</div>
+      <div class="empty">Verbindungen werden geladen …</div>
+    </section>
+  </div>
+
+  <div class="tabpanel" id="tab-gantt" role="tabpanel" aria-labelledby="tabbtn-gantt" hidden>
+    <section>
+      <h2 style="margin-bottom:8px">Alle Verbindungen im Zeitstrahl</h2>
+      <div class="gantt" id="gantt"><div class="empty">…</div></div>
+    </section>
+  </div>
+
+  <div class="tabpanel" id="tab-all" role="tabpanel" aria-labelledby="tabbtn-all" hidden>
+    <section>
+      <h2 style="margin-bottom:8px">Verbindungen und Umstiege</h2>
+      <div class="list" id="list"></div>
+    </section>
+    <section>
+      <h2 style="margin-bottom:8px" id="boardTitle">Live-Abfahrten</h2>
+      <div class="board" id="board"><div class="empty" style="padding:12px">…</div></div>
+    </section>
+  </div>
+
+  <dialog class="settings" id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm">
+      <h3 id="settingsTitle">Einstellungen</h3>
+      <div class="stabs" role="tablist" aria-label="Einstellungen">
+        <button type="button" role="tab" id="stab-route" data-stab="route" aria-selected="true">Schulweg</button>
+        <button type="button" role="tab" id="stab-times" data-stab="times" aria-selected="false">Zeiten</button>
+        <button type="button" role="tab" id="stab-db" data-stab="db" aria-selected="false">DB-Vergleich</button>
+      </div>
+
+      <div class="spanel" id="sp-route" role="tabpanel" aria-labelledby="stab-route">
+        <fieldset>
+          <legend>Start</legend>
+          <div class="stopfield">
+            <label>Start-Haltestelle (MVV)<input type="search" id="setStartStop" placeholder="Haltestelle suchen …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+            <ul class="sugg" id="suggStart" hidden></ul>
+            <div class="chosen" id="chosenStart"></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Ziel</legend>
+          <div class="stopfield">
+            <label>Ziel-Haltestelle (MVV)<input type="search" id="setEndStop" placeholder="Haltestelle suchen …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+            <ul class="sugg" id="suggEnd" hidden></ul>
+            <div class="chosen" id="chosenEnd"></div>
+          </div>
+        </fieldset>
+        <div class="hint">„Zur Schule“ fährt vom Start zum Ziel, „Nach Hause“ zurück. Es werden nur Haltestellen aus der MVV-Fahrplanauskunft angeboten.</div>
+      </div>
+
+      <div class="spanel" id="sp-times" role="tabpanel" aria-labelledby="stab-times" hidden>
+        <fieldset>
+          <legend>Unterricht</legend>
+          <label>Schulbeginn<input type="time" id="setSchoolStart" required></label>
+          <label>Schulende<input type="time" id="setSchoolEnd" required></label>
+        </fieldset>
+        <fieldset>
+          <legend>Angezeigte Verbindungen</legend>
+          <label>Zur Schule: Verbindungen ab
+            <span class="inrow"><input type="number" id="setStart" min="20" max="240" step="5" inputmode="numeric" required> <span>min vor Schulbeginn</span></span>
+          </label>
+          <label>Nach Hause: Verbindungen ab
+            <span class="inrow"><input type="number" id="setEnd" min="0" max="120" step="5" inputmode="numeric" required> <span>min vor Schulende</span></span>
+          </label>
+          <div class="hint" id="setPreview"></div>
+        </fieldset>
+      </div>
+
+      <div class="spanel" id="sp-db" role="tabpanel" aria-labelledby="stab-db" hidden>
+        <fieldset>
+          <legend>Vergleich mit der Deutschen Bahn</legend>
+          <label class="chk"><input type="checkbox" id="setDbOn"> DB-Zeiten der S-Bahn abgleichen</label>
+          <div class="hint">Nutzt die kostenlose DB-Schnittstelle „OpenBoards“ (DB API Marketplace, Plan „Free“). DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. Entweder Client-ID und Client-Secret (API-Key) eintragen oder die Adresse eines eigenen Proxys, der die Schlüssel enthält. Die Angaben bleiben nur auf diesem Gerät.</div>
+          <label>Proxy-Adresse (optional)<input type="url" id="setDbProxy" placeholder="https://…workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label>DB Client-ID<input type="text" id="setDbId" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label>DB Client-Secret (API-Key)<input type="password" id="setDbKey" autocomplete="off"></label>
+          <div class="hint" id="setDbState"></div>
+        </fieldset>
+      </div>
+
+      <div class="hint" id="setError" role="alert" style="color:var(--bad)"></div>
+      <div class="btns">
+        <button type="button" id="setReset">Vorgaben</button>
+        <button type="button" id="setCancel">Abbrechen</button>
+        <button type="submit" class="primary" id="setSave">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    Daten: MVG/MVV-Fahrplanauskunft (www.mvg.de, inoffizielle Schnittstelle, nur für private Nutzung), optional abgeglichen mit der DB-Schnittstelle „OpenBoards“. Verspätungen sind Prognosen der Verkehrsunternehmen; ohne Echtzeitmeldung wird „Fahrplan“ angezeigt. Die Seite aktualisiert sich jede Minute, solange sie offen ist. Angaben ohne Gewähr, im Zweifel <a href="https://www.mvv-muenchen.de/" target="_blank" rel="noopener">mvv-muenchen.de</a> prüfen.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(() => {
+"use strict";
+const API = "https://www.mvg.de/api/bgw-pt/v3";
+// Vorgaben für Start, Ziel und Schulzeiten (alles unter „Einstellungen“ änderbar)
+const DEFAULT_STOPS = {
+  start: {id:"de:09174:6800", name:"Dachau Bahnhof", place:"Dachau"},
+  end: {id:"de:09174:7324", name:"Weichs, Realschule", place:"Weichs (Kr Dachau)"}
+};
+let SCHOOL_START = {h:7, m:55};
+let SCHOOL_END = {h:12, m:45};
+const ARRIVE_BUFFER = 5;   // Minuten vor Schulbeginn ankommen
+const LEAVE_BUFFER = 5;    // Minuten nach Schulende frühestens abfahren
+const DB_API = "https://apis.deutschebahn.com/db-api-marketplace/apis/open-boards/v1";
+
+// ---------- Einstellungen (localStorage) ----------
+// Vorgaben entsprechen dem bisherigen Verhalten: Verbindungen ab 110 min vor Schulbeginn (6:05) und ab 15 min vor Schulende (12:30)
+// Eigener Schlüssel für die Dev-Version; beim ersten Start werden die Werte der normalen Seite übernommen
+const SETTINGS_KEY = "schulweg-settings-dev";
+const SETTINGS_KEY_PROD = "schulweg-settings";
+const DEFAULTS = {startLead: 110, endLead: 15, schoolStart: "07:55", schoolEnd: "12:45", dbOn: false, dbProxy: "", dbId: "", dbKey: ""};
+const parseHM = (v, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "")); return m && +m[1] < 24 && +m[2] < 60 ? {h: +m[1], m: +m[2]} : d; };
+const timeStr = t => `${String(t.h).padStart(2, "0")}:${String(t.m).padStart(2, "0")}`;
+const cleanStop = (o, d) => (o && typeof o.id === "string" && /^de:09\d+:\d+/.test(o.id) && o.name) ? {id: o.id, name: String(o.name), place: String(o.place || "")} : d;
+const clampInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+function loadSettings(){
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(SETTINGS_KEY_PROD) || "{}") || {}; } catch(e){ o = {}; }
+  return {
+    startLead: clampInt(o.startLead, 20, 240, DEFAULTS.startLead),
+    endLead: clampInt(o.endLead, 0, 120, DEFAULTS.endLead),
+    schoolStart: timeStr(parseHM(o.schoolStart, parseHM(DEFAULTS.schoolStart))),
+    schoolEnd: timeStr(parseHM(o.schoolEnd, parseHM(DEFAULTS.schoolEnd))),
+    startStop: cleanStop(o.startStop, DEFAULT_STOPS.start),
+    endStop: cleanStop(o.endStop, DEFAULT_STOPS.end),
+    dbOn: !!o.dbOn, dbProxy: String(o.dbProxy || ""), dbId: String(o.dbId || ""), dbKey: String(o.dbKey || "")
+  };
+}
+function saveSettings(v){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch(e){} }
+let SET = loadSettings();
+function applyTimes(){ SCHOOL_START = parseHM(SET.schoolStart, {h:7, m:55}); SCHOOL_END = parseHM(SET.schoolEnd, {h:12, m:45}); }
+applyTimes();
+// Haltestellennamen für Überschrift: "Dachau Bahnhof" → "Dachau Bf", "Weichs, Realschule" → "Realschule Weichs"
+function stopTitle(name){
+  const n = String(name || "").replace(/\bBahnhof\b/g, "Bf").replace(/\bHauptbahnhof\b/g, "Hbf");
+  const i = n.indexOf(", ");
+  return i > 0 ? `${n.slice(i + 2)} ${n.slice(0, i)}` : n;
+}
+function titleText(hin){ return hin ? `${stopTitle(SET.startStop.name)} → ${stopTitle(SET.endStop.name)}` : `${stopTitle(SET.endStop.name)} → ${stopTitle(SET.startStop.name)}`; }
+function updateLabels(){
+  $("when-start").textContent = "Schulbeginn " + `${SCHOOL_START.h}:${String(SCHOOL_START.m).padStart(2, "0")}`;
+  $("when-end").textContent = "Schulende " + `${SCHOOL_END.h}:${String(SCHOOL_END.m).padStart(2, "0")}`;
+  if (state.dir) $("title").textContent = titleText(state.dir === "hin");
+}
+const TYPES = "SBAHN,REGIONAL_BUS,BUS,BAHN,UBAHN,TRAM,RUFTAXI";
+const REFRESH_MS = 60000;
+
+const $ = id => document.getElementById(id);
+const state = { dir: null, when: "now", conns: [], board: [], loading: false, lastOk: null, error: null };
+
+// ---------- Hilfsfunktionen ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => d.toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
+const fmtDay = d => d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"});
+const fmtShortDay = d => d.toLocaleDateString("de-DE", {weekday:"short", day:"numeric", month:"short"});
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+// Abfahrtsdatum nur zeigen, wenn die Fahrt nicht heute ist
+const dateHtml = (d, now = new Date()) => sameDay(d, now) ? "" : `<div class="ddate">${esc(fmtShortDay(d))}</div>`;
+const addMin = (d, m) => new Date(d.getTime() + m * 60000);
+const diffMin = (a, b) => Math.round((a - b) / 60000);
+const isWeekday = d => { const w = d.getDay(); return w >= 1 && w <= 5; };
+function atTime(day, h, m){ const d = new Date(day); d.setHours(h, m, 0, 0); return d; }
+function nextSchoolDay(now, h, m, graceMin){
+  let d = new Date(now); d.setHours(0,0,0,0);
+  for (let i = 0; i < 8; i++){
+    const t = atTime(d, h, m);
+    if (isWeekday(d) && addMin(t, graceMin) > now) return d;
+    d.setDate(d.getDate() + 1);
+  }
+  return d;
+}
+
+function delayHtml(planned, delay, rt, cancelled){
+  if (cancelled) return `<span class="delay bad">fällt aus</span>`;
+  if (!rt || delay == null) return `<span class="delay none">Fahrplan</span>`;
+  if (delay <= 0) return `<span class="delay ok">pünktlich</span>`;
+  return "";
+}
+// Bei Verspätung: effektive Zeit in Rot, ursprüngliche Zeit in normaler Farbe daneben; sonst nur die Planzeit
+function timeHtml(planned, real, delay, rt){
+  const late = rt && real && diffMin(real, planned) > 0 && (delay == null || delay > 0);
+  if (!late) return fmt(planned);
+  return `<span class="rt-late" title="voraussichtlich, ${diffMin(real, planned)} min später">${fmt(real)}</span><span class="t-plan" title="planmäßig">${fmt(planned)}</span>`;
+}
+// DB-Zeit nur zeigen, wenn sie von der MVV-Angabe abweicht
+function dbHtml(e, mvvReal, mvvCancelled){
+  if (!e) return "";
+  if (e.cancelled && !mvvCancelled) return `<span class="dbt" title="Abweichende Angabe der Deutschen Bahn">DB fällt aus</span>`;
+  if (!e.cancelled && Math.abs(diffMin(e.real, mvvReal)) >= 1) return `<span class="dbt" title="Abweichende Angabe der Deutschen Bahn">DB ${fmt(e.real)}</span>`;
+  return "";
+}
+const dbDiffers = (e, mvvReal, mvvCancelled) => !!dbHtml(e, mvvReal, mvvCancelled);
+const chip = l => {
+  const cls = ["SBAHN","BUS","REGIONAL_BUS","PEDESTRIAN"].includes(l.type) ? l.type : "other";
+  if (l.type === "PEDESTRIAN") return `<span class="chip PEDESTRIAN">Fuß ${l.dur} min</span>`;
+  return `<span class="chip ${cls}">${esc(l.line)}</span>`;
+};
+const colorVar = t => t === "SBAHN" ? "var(--s2)" : (t === "BUS" || t === "REGIONAL_BUS") ? "var(--bus)" : t === "PEDESTRIAN" ? "var(--walk)" : "var(--muted)";
+
+// ---------- Daten holen ----------
+async function getJSON(url){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const r = await fetch(url, {signal: ctrl.signal, headers: {"Accept":"application/json"}});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+function routesUrl(from, to, when, isArrival){
+  return `${API}/routes?originStationGlobalId=${encodeURIComponent(from)}&destinationStationGlobalId=${encodeURIComponent(to)}` +
+    `&routingDateTime=${encodeURIComponent(when.toISOString())}&routingDateTimeIsArrival=${isArrival}&transportTypes=${TYPES}`;
+}
+
+const ll = o => (o && isFinite(o.latitude) && isFinite(o.longitude)) ? [o.latitude, o.longitude] : null;
+function decodePolyline(str){
+  const pts = []; let i = 0, lat = 0, lng = 0;
+  while (i < str.length){
+    for (const k of [0, 1]){
+      let shift = 0, result = 0, b;
+      do { b = str.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20 && i < str.length);
+      const d = (result & 1) ? ~(result >> 1) : (result >> 1);
+      if (k === 0) lat += d; else lng += d;
+    }
+    pts.push([lat / 1e5, lng / 1e5]);
+  }
+  return pts;
+}
+function safeDecode(str){ try { return (typeof str === "string" && str.length > 3) ? decodePolyline(str) : null; } catch(e){ return null; } }
+
+function pathMeters(pts){
+  let m = 0;
+  for (let i = 1; i < pts.length; i++){
+    const [a, b] = pts[i-1], [c, d] = pts[i], R = 6371000, rad = Math.PI / 180;
+    const h = Math.sin((c-a)*rad/2)**2 + Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;
+    m += 2 * R * Math.asin(Math.sqrt(h));
+  }
+  return Math.round(m);
+}
+function normalize(c){
+  const legs = c.parts.map(p => {
+    const depPlan = new Date(p.from.plannedDeparture);
+    const arrPlan = new Date(p.to.plannedDeparture);
+    const rt = !!p.realTime;
+    const dDel = p.from.departureDelayInMinutes ?? (rt ? 0 : null);
+    const aDel = p.to.arrivalDelayInMinutes ?? (rt ? (dDel ?? 0) : null);
+    const msgs = [];
+    (p.infos || []).forEach(i => i && i.message && msgs.push(i.message));
+    (p.messages || []).forEach(m => { const t = m && (m.title || m.text || m.message); if (t) msgs.push(String(t)); });
+    return {
+      type: p.line.transportType, line: p.line.label, dest: p.line.destination,
+      from: p.from.name, to: p.to.name, fromId: dhidOf(p.from.stationGlobalId || p.from.globalId), toId: dhidOf(p.to.stationGlobalId || p.to.globalId), toPlatform: p.to.platform, platform: p.from.platform, platformChanged: !!p.from.platformChanged,
+      depPlan, arrPlan, depDelay: dDel, arrDelay: aDel, rt, cancelled: !!p.isCancelled,
+      depReal: addMin(depPlan, dDel || 0), arrReal: addMin(arrPlan, aDel || 0),
+      dur: Math.max(1, diffMin(arrPlan, depPlan)), msgs: [...new Set(msgs)],
+      fromLL: ll(p.from), toLL: ll(p.to), poly: safeDecode(p.pathPolyline)
+    };
+  });
+  const vehicles = legs.filter(l => l.type !== "PEDESTRIAN");
+  // Umstiege prüfen: Abfahrt (real) des nächsten Fahrzeugs minus Ankunft (real) des vorherigen minus Fußweg
+  const transfers = [];
+  for (let i = 0, prev = null, walk = 0; i < legs.length; i++){
+    const l = legs[i];
+    if (l.type === "PEDESTRIAN"){ if (prev) walk += l.dur; continue; }
+    if (prev){
+      // total = Ankunft bis Abfahrt (inkl. Fußweg), real = Puffer nach dem Fußweg
+      const totalPlan = diffMin(l.depPlan, prev.arrPlan);
+      const total = diffMin(l.depReal, prev.arrReal);
+      const planned = totalPlan - walk;
+      const real = total - walk;
+      transfers.push({at: l.from, afterIdx: legs.indexOf(prev), toIdx: i, walk, planned, real, total, totalPlan,
+        status: real < 0 ? "bad" : real < 2 ? "warn" : "ok"});
+    }
+    prev = l; walk = 0;
+  }
+  const first = legs[0], last = legs[legs.length - 1];
+  const via = vehicles.length > 1 ? vehicles[0].to : (vehicles[0] ? vehicles[0].to : "");
+  const anyRt = vehicles.some(v => v.rt);
+  const cancelled = vehicles.some(v => v.cancelled);
+  const risky = transfers.some(t => t.status === "bad");
+  const tight = transfers.some(t => t.status === "warn");
+  const sig = legs.filter(l => l.type !== "PEDESTRIAN").map(l => l.line + "@" + l.depPlan.getTime()).join("|");
+  // Start/Ende aus dem ersten bzw. letzten Fahrzeug ableiten: Fußwege davor/danach haben keine eigene Echtzeit
+  // (MVG schiebt sie teils schon mit der Verspätung mit), daher Soll und Ist über das Fahrzeug minus/plus Gehzeit
+  const fv = vehicles[0], lv = vehicles[vehicles.length - 1];
+  const preWalk = fv ? legs.slice(0, legs.indexOf(fv)).reduce((a, l) => a + l.dur, 0) : 0;
+  const postWalk = lv ? legs.slice(legs.indexOf(lv) + 1).reduce((a, l) => a + l.dur, 0) : 0;
+  const depPlan = fv ? addMin(fv.depPlan, -preWalk) : first.depPlan, depReal = fv ? addMin(fv.depReal, -preWalk) : first.depReal;
+  const arrPlan = lv ? addMin(lv.arrPlan, postWalk) : last.arrPlan, arrReal = lv ? addMin(lv.arrReal, postWalk) : last.arrReal;
+  return { legs, vehicles, transfers, via, anyRt, cancelled, risky, tight, sig,
+    depPlan, depReal, arrPlan, arrReal,
+    firstVehicle: vehicles[0] || first };
+}
+
+function plan(){
+  const now = new Date();
+  const hin = state.dir === "hin";
+  const from = hin ? SET.startStop.id : SET.endStop.id;
+  const to = hin ? SET.endStop.id : SET.startStop.id;
+  const q = [];
+  let ctx = {};
+  if (state.when === "now"){
+    q.push(routesUrl(from, to, now, false));
+    q.push(routesUrl(from, to, addMin(now, 35), false));
+    q.push(routesUrl(from, to, addMin(now, 75), false));
+    ctx = {mode:"now", now};
+  } else if (state.when === "start"){
+    const day = nextSchoolDay(now, SCHOOL_START.h, SCHOOL_START.m, 0);
+    const deadline = atTime(day, SCHOOL_START.h, SCHOOL_START.m);
+    const lead = SET.startLead;
+    q.push(routesUrl(from, to, addMin(deadline, -ARRIVE_BUFFER), true));
+    // Abfahrtsbasierte Abfragen ab dem eingestellten Zeitpunkt in 35-min-Schritten
+    for (let m = lead, n = 0; m >= 30 && n < 4; m -= 35, n++) q.push(routesUrl(from, to, addMin(deadline, -m), false));
+    ctx = {mode:"start", day, deadline, latest: addMin(deadline, -ARRIVE_BUFFER), first: addMin(deadline, -lead), now};
+  } else {
+    const day = nextSchoolDay(now, SCHOOL_END.h, SCHOOL_END.m, 90);
+    const end = atTime(day, SCHOOL_END.h, SCHOOL_END.m);
+    const earliest = addMin(end, -SET.endLead);
+    q.push(routesUrl(from, to, earliest, false));
+    q.push(routesUrl(from, to, addMin(earliest, 30), false));
+    q.push(routesUrl(from, to, addMin(earliest, 70), false));
+    ctx = {mode:"end", day, end, earliest, regular: addMin(end, LEAVE_BUFFER), now};
+  }
+  return {q, ctx, from};
+}
+
+let loadSeq = 0;
+function syncButtons(){
+  document.querySelectorAll("[data-dir]").forEach(b => { const on = b.dataset.dir === state.dir; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("busy", on && state.loading); });
+  document.querySelectorAll("[data-when]").forEach(b => { const on = b.dataset.when === state.when; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("busy", on && state.loading); });
+}
+async function load(){
+  const my = ++loadSeq;
+  state.loading = true; syncButtons(); setStatus("load", "Aktualisiere …");
+  const {q, ctx, from} = plan();
+  try {
+    const results = await Promise.allSettled(q.map(getJSON));
+    if (my !== loadSeq) return;
+    const ok = results.filter(r => r.status === "fulfilled");
+    if (!ok.length) throw results[0].reason || new Error("keine Antwort");
+    const map = new Map();
+    ok.forEach(r => (r.value || []).forEach(c => { try { const n = normalize(c); if (!map.has(n.sig)) map.set(n.sig, n); } catch(e){} }));
+    let conns = [...map.values()].sort((a,b) => a.depPlan - b.depPlan);
+    if (ctx.mode === "now") conns = conns.filter(c => c.depReal >= addMin(ctx.now, -1)).slice(0, 8);
+    if (ctx.mode === "start") conns = conns.filter(c => c.arrPlan <= addMin(ctx.deadline, 15) && c.depPlan >= ctx.first);
+    if (ctx.mode === "end") conns = conns.filter(c => c.depPlan >= ctx.earliest).slice(0, 8);
+    let board = null;
+    try {
+      const lines = new Set(conns.map(c => c.firstVehicle.line));
+      const dests = new Set(conns.map(c => c.firstVehicle.dest));
+      const dep = await getJSON(`${API}/departures?globalId=${encodeURIComponent(from)}&limit=40&transportTypes=SBAHN,REGIONAL_BUS,BUS`);
+      board = (dep || []).filter(d => lines.has(d.label) && (dests.size === 0 || dests.has(d.destination))).slice(0, 8);
+    } catch(e){ board = null; }
+    if (my !== loadSeq) return;
+    const viewChanged = !state.ctx || state.ctx.mode !== ctx.mode || state.renderedDir !== state.dir;
+    if (viewChanged) state.pickSig = null;
+    state.conns = conns; state.ctx = ctx; state.board = board; state.error = null; state.lastOk = new Date();
+    state.loading = false;
+    render(viewChanged);
+    state.renderedDir = state.dir;
+    okStatus();
+    if (dbConf()) dbCompare(conns).then(changed => {
+      if (my !== loadSeq) return;
+      okStatus();
+      if (changed) render(false);
+    });
+  } catch(e){
+    if (my !== loadSeq) return;
+    state.error = e;
+    setStatus("err", LOCAL_FILE ? "Lokale Datei: Live-Abfrage blockiert" : "Keine Verbindung zur MVG-Auskunft");
+    if (!state.conns.length || state.renderedDir !== state.dir) renderError(e);
+  } finally {
+    if (my === loadSeq){ state.loading = false; syncButtons(); document.body.classList.remove("stale"); }
+  }
+}
+
+function okStatus(){
+  if (!state.lastOk) return;
+  const db = !dbConf() ? "" : DB.status === "ok" ? " · DB abgeglichen" : DB.status === "err" ? ([401, 403].includes(DB.lastErr && DB.lastErr.status) ? " · DB-Zugang abgelehnt (Zahnrad)" : " · DB-Abgleich fehlgeschlagen") : DB.status === "load" ? " · DB-Abgleich …" : "";
+  setStatus("ok", "Stand " + fmt(state.lastOk) + (state.conns.some(c => c.anyRt) ? " · mit Echtzeit" : " · nur Fahrplan") + db);
+}
+
+// ---------- DB-Vergleich (OpenBoards-API der DB InfraGO, nur S-Bahn-Abschnitte) ----------
+// POST /departures bzw. /arrivals mit den DHIDs der Haltestellen (stationGlobalId aus der MVG-Antwort, z. B. de:09174:6800).
+// Antwort: departures[]/arrivals[] mit timeSchedule (Soll), time (beste Zeit), cancelled, transport.line.name, journeyInfo.destination.
+const DB = {status: null, lastErr: null, res: new Map(), cache: new Map()};
+function dbConf(){
+  if (!SET.dbOn) return null;
+  const proxy = SET.dbProxy.trim().replace(/\/+$/, "");
+  // problem+json mit annehmen: sonst wandelt das Gateway jede Fehlermeldung der DB in ein nichtssagendes 406 um
+  const headers = {"Accept": "application/vnd.de.db.ris+json, application/problem+json, application/json;q=0.8", "Content-Type": "application/json"};
+  if (SET.dbId.trim()) headers["DB-Client-ID"] = SET.dbId.trim();
+  if (SET.dbKey.trim()) headers["DB-Api-Key"] = SET.dbKey.trim();
+  if (!proxy && !(headers["DB-Client-ID"] && headers["DB-Api-Key"])) return null;
+  return {base: proxy || DB_API, headers};
+}
+async function dbPost(path, body){
+  const c = dbConf();
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(c.base + path, {method: "POST", signal: ctrl.signal, headers: c.headers, body: JSON.stringify(body)});
+    if (r.status === 404) return null;
+    if (!r.ok){
+      let detail = "";
+      try { const t = await r.text(); try { const j = JSON.parse(t); detail = j.detail || j.title || j.moreInformation || j.httpMessage || (j.errors && JSON.stringify(j.errors)) || t; } catch(x){ detail = t; } } catch(x){}
+      const e = new Error("DB HTTP " + r.status + (detail ? ": " + String(detail).slice(0, 300) : "")); e.status = r.status; e.detail = String(detail || "").slice(0, 300); throw e;
+    }
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const p2 = n => String(n).padStart(2, "0");
+function isoLocal(d){
+  const o = -d.getTimezoneOffset(), sg = o >= 0 ? "+" : "-", a = Math.abs(o);
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:00${sg}${p2(Math.floor(a / 60))}:${p2(a % 60)}`;
+}
+const dhidOf = id => { const m = String(id || "").match(/^[a-z]{2}:\d+:\d+/i); return m ? m[0] : null; };
+const normName = n => String(n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").replace(/\b(bahnhof|bf|hbf)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
+const nameMatch = (a, b) => { a = normName(a); b = normName(b); return !!a && !!b && (a.startsWith(b) || b.startsWith(a)); };
+const lineKey = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^S(?=\d)/, "");
+const dbLegKey = (l, kind) => kind === "dp" ? `dp|${l.line}|${l.from}|${l.depPlan.getTime()}` : `ar|${l.line}|${l.to}|${l.arrPlan.getTime()}`;
+// Eine Tafel-Abfrage (Abfahrten oder Ankünfte) für bis zu 15 Haltestellen; 50 s zwischengespeichert
+async function dbBoard(kind, dhids, from, to){
+  const path = kind === "dp" ? "/departures" : "/arrivals";
+  const body = {
+    // Mehrere DHIDs sind nur ohne Erweiterung auf den Umsteigebereich erlaubt (boardConfigurations NONE)
+    stopPlaceOrStation: dhids.length > 1 ? {dhids, boardConfigurations: ["NONE"]} : {dhids},
+    timeWindow: {timeStart: isoLocal(from), timeEnd: isoLocal(to)},
+    transportTypes: ["CITY_TRAIN"], maxEntriesPerTransportType: 50, maxViaStops: 1, sortBy: "TIME_SCHEDULE", languages: ["deu"]
+  };
+  const key = path + JSON.stringify(body.stopPlaceOrStation) + body.timeWindow.timeStart.slice(0, 16) + body.timeWindow.timeEnd.slice(0, 16);
+  const hit = DB.cache.get(key);
+  if (hit && Date.now() - hit.t < 50000) return hit.p;
+  const p = dbPost(path, body);
+  DB.cache.set(key, {t: Date.now(), p});
+  p.catch(() => DB.cache.delete(key));
+  return p;
+}
+function boardIndex(resp, kind){
+  const names = new Map(), ifopt = new Map();
+  (resp && resp.stopPlaces || []).forEach(s => {
+    const n = (s.localizedNames || []).find(x => x.language === "deu") || (s.localizedNames || [])[0];
+    if (n) names.set(s.evaNumber, n.name);
+    if (s.ifopt) ifopt.set(s.evaNumber, dhidOf(s.ifopt));
+  });
+  const list = (resp && (kind === "dp" ? resp.departures : resp.arrivals)) || [];
+  return {names, ifopt, list};
+}
+// Sucht den passenden Eintrag: gleiche Linie und Sollzeit, gleiche Haltestelle, passende Richtung
+function dbMatch(idx, l, kind){
+  const when = kind === "dp" ? l.depPlan : l.arrPlan;
+  const dhid = kind === "dp" ? l.fromId : l.toId;
+  const station = kind === "dp" ? l.from : l.to;
+  const line = lineKey(l.line);
+  let cands = idx.list.filter(d => {
+    const ts = Date.parse(d.timeSchedule);
+    if (!Number.isFinite(ts) || Math.abs(ts - when) > 30000) return false;
+    const t = d.transport || {};
+    const ln = lineKey((t.line && t.line.name) || t.journeyDescription || "");
+    return !ln || ln === line;
+  });
+  if (cands.length > 1) {
+    const here = cands.filter(d => (idx.ifopt.get(d.evaNumber) && idx.ifopt.get(d.evaNumber) === dhid) || nameMatch(idx.names.get(d.evaNumber), station));
+    if (here.length) cands = here;
+  }
+  if (cands.length > 1 && kind === "dp") {
+    const dir = cands.filter(d => { const ji = d.journeyInfo || {}; const ev = (ji.differingDestination || ji.destination || {}).evaNumber; return nameMatch(idx.names.get(ev), l.dest); });
+    if (dir.length) cands = dir;
+  }
+  if (cands.length > 1 && kind === "ar") {
+    const dir = cands.filter(d => { const ji = d.journeyInfo || {}; const ev = (ji.differingOrigin || ji.origin || {}).evaNumber; const n = idx.names.get(ev); return n && !nameMatch(n, station); });
+    if (dir.length) cands = dir;
+  }
+  const d = cands[0];
+  if (!d) return null;
+  const real = new Date(d.time || d.timeSchedule);
+  return {plan: when, real: isNaN(real) ? when : real, cancelled: !!(d.cancelled || (d.journeyInfo && d.journeyInfo.journeyCancelled) || /CANCEL/i.test(d.timeType || ""))};
+}
+async function dbCompare(conns){
+  DB.status = "load"; okStatus();
+  const legs = [];
+  conns.forEach(c => c.legs.forEach(l => { if (l.type === "SBAHN") legs.push(l); }));
+  if (!legs.length){ DB.status = "ok"; DB.lastErr = null; return false; }
+  const jobs = [];
+  for (const kind of ["dp", "ar"]){
+    const ids = [...new Set(legs.map(l => kind === "dp" ? l.fromId : l.toId).filter(Boolean))].slice(0, 15);
+    if (!ids.length) continue;
+    const times = legs.map(l => +(kind === "dp" ? l.depPlan : l.arrPlan));
+    const from = new Date(Math.min(...times) - 5 * 60000);
+    const to = new Date(Math.min(Math.max(...times) + 5 * 60000, +from + 8 * 3600000 - 60000));
+    jobs.push(dbBoard(kind, ids, from, to).then(resp => {
+      const idx = boardIndex(resp, kind);
+      let changed = false;
+      legs.forEach(l => {
+        const k = dbLegKey(l, kind);
+        const r = dbMatch(idx, l, kind);
+        if (JSON.stringify(DB.res.get(k)) !== JSON.stringify(r)) changed = true;
+        DB.res.set(k, r);
+      });
+      return changed;
+    }));
+  }
+  const res = await Promise.allSettled(jobs);
+  const fails = res.filter(r => r.status === "rejected");
+  DB.status = jobs.length && fails.length === jobs.length ? "err" : "ok";
+  DB.lastErr = fails.length ? fails[0].reason : null;
+  if (fails.length) console.warn("DB-Abgleich:", fails[0].reason);
+  return res.some(r => r.status === "fulfilled" && r.value);
+}
+const dbFor = (l, kind) => dbConf() ? DB.res.get(dbLegKey(l, kind)) : null;
+const connDbDiffers = c => c.vehicles.some(l => l.type === "SBAHN" && (dbDiffers(dbFor(l, "dp"), l.depReal, l.cancelled) || dbDiffers(dbFor(l, "ar"), l.arrReal, l.cancelled)));
+
+// ---------- Auswahl der besten Verbindung ----------
+function pickBest(conns, ctx){
+  const usable = conns.filter(c => !c.cancelled && !c.risky);
+  const pool = usable.length ? usable : conns;
+  if (!pool.length) return null;
+  if (ctx.mode === "start"){
+    const onTime = pool.filter(c => c.arrReal <= ctx.latest && c.depReal >= ctx.now);
+    const cand = onTime.length ? onTime : pool.filter(c => c.arrReal <= ctx.latest);
+    if (cand.length) return cand.reduce((a,b) => (b.depReal > a.depReal || (+b.depReal === +a.depReal && b.arrReal < a.arrReal)) ? b : a);
+    return pool.reduce((a,b) => b.arrReal < a.arrReal ? b : a);
+  }
+  if (ctx.mode === "end"){   // beste Fahrt nach dem offiziellen Schulende
+    const reg = pool.filter(c => c.depReal >= ctx.regular);
+    if (reg.length) return reg.reduce((a,b) => (b.arrReal < a.arrReal || (+b.arrReal === +a.arrReal && b.depReal > a.depReal)) ? b : a);
+  }
+  return pool.reduce((a,b) => (b.arrReal < a.arrReal || (+b.arrReal === +a.arrReal && b.depReal > a.depReal)) ? b : a);
+}
+
+function connStatus(c, ctx){
+  if (c.cancelled) return {cls:"bad", txt:"Ausfall"};
+  if (c.risky) return {cls:"bad", txt:"Anschluss gefährdet"};
+  if (ctx.mode === "start" && c.arrReal > ctx.deadline) return {cls:"bad", txt:"zu spät"};
+  if (ctx.mode === "start" && c.arrReal > ctx.latest) return {cls:"warn", txt:"sehr knapp"};
+  if (c.tight) return {cls:"warn", txt:"Umstieg knapp"};
+  if (ctx.mode !== "start" && c.depReal < ctx.now) return {cls:"info", txt:"abgefahren"};
+  if (!c.anyRt) return {cls:"info", txt:"Fahrplan"};
+  return {cls:"ok", txt:"Anschluss passt"};
+}
+
+// ---------- Darstellung ----------
+function setStatus(kind, text){
+  $("dot").className = "dot" + (kind === "load" ? " load" : kind === "err" ? " err" : "");
+  $("statusText").textContent = text;
+}
+const LOCAL_FILE = location.protocol === "file:";
+function renderError(e){
+  const why = LOCAL_FILE
+    ? `Die Seite ist als lokale Datei geöffnet (Adresse beginnt mit file://). Dann lehnt der MVG-Server die Abfrage ab. Auf dem Mac: das Skript „Schulweg starten.command“ im selben Ordner doppelklicken, es öffnet die Seite unter http://localhost:8765. Auf dem iPhone: die Seite über eine Web-Adresse öffnen (z. B. GitHub Pages).`
+    : `Prüfe die Internetverbindung und tippe auf „Aktualisieren“.`;
+  $("hero").innerHTML = `<div class="err"><strong>Die Live-Daten konnten nicht geladen werden.</strong><br>${why} <span class="sub">(${esc(e && e.message || e)})</span></div>`;
+  $("gantt").innerHTML = ""; $("list").innerHTML = ""; $("board").innerHTML = "";
+}
+
+// ---------- Karte ----------
+const MAPS = new Map();
+const MAP_TYPES = [["SBAHN","S-Bahn","--s2"],["UBAHN","U-Bahn","--ubahn"],["BUS","Bus","--bus"],["TRAM","Tram","--tram"]];
+function tok(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888"; }
+function legColor(t){ return t === "SBAHN" ? tok("--s2") : t === "UBAHN" ? tok("--ubahn") : t === "TRAM" ? tok("--tram") : (t === "BUS" || t === "REGIONAL_BUS") ? tok("--bus") : t === "PEDESTRIAN" ? tok("--walk") : tok("--muted"); }
+function mapHtml(role, c){
+  const types = new Set(c.legs.map(l => l.type === "REGIONAL_BUS" ? "BUS" : l.type));
+  const leg = MAP_TYPES.filter(([t]) => types.has(t)).map(([, n, v]) => `<span><i style="background:var(${v})"></i>${n}</span>`).join("");
+  return `<div class="mapbox"><div class="map" data-key="${role}:${esc(c.sig)}" role="img" aria-label="Karte der Verbindung"></div>
+    <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>Fußweg</span>' : ""}<span><b></b>Umstieg</span><span><s></s>Mein Standort</span></div></div>`;
+}
+// Punkt in festem Abstand (Meter) entlang einer Linie, vom Anfang oder vom Ende gemessen, samt Fahrtrichtung (Grad, 0 = Norden)
+function pointAlong(pts, meters, fromEnd){
+  const P = fromEnd ? [...pts].reverse() : pts;
+  const R = 6371000, rad = Math.PI / 180;
+  let left = meters;
+  for (let i = 1; i < P.length; i++){
+    const [a, b] = P[i-1], [c, d] = P[i];
+    const dy = (c - a) * rad * R, dx = (d - b) * rad * R * Math.cos(a * rad);
+    const seg = Math.hypot(dx, dy);
+    if (seg > 0 && left <= seg){
+      const f = left / seg, pos = [a + (c - a) * f, b + (d - b) * f];
+      let brg = Math.atan2(dx, dy) / rad;
+      if (fromEnd) brg += 180;   // rückwärts gelaufen: Richtung umdrehen
+      return {pos, brg};
+    }
+    left -= seg;
+  }
+  return null;
+}
+function arrowIcon(color, brg){
+  return L.divIcon({className: "dirarrow", iconSize: [22, 22], iconAnchor: [11, 11],
+    html: `<svg viewBox="0 0 22 22" width="22" height="22" style="transform:rotate(${brg.toFixed(0)}deg)"><circle cx="11" cy="11" r="10" fill="${color}" stroke="#fff" stroke-width="2"/><path d="M11 5l5 8h-3.5v4h-3v-4H6z" fill="#fff"/></svg>`});
+}
+// Fahrzeuglinie im Umsteigeplan: ganze Strecke und Pfeile in Fahrtrichtung nahe am Umstieg (Linienname nur als Hinweis beim Antippen)
+function drawVehicleNear(l, atEnd, group, bounds){
+  const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
+  if (pts.length < 2) return;
+  const col = legColor(l.type);
+  L.polyline(pts, {color: tok("--surface"), weight: 9, opacity: .9}).addTo(group);
+  L.polyline(pts, {color: col, weight: 6, opacity: 1, lineCap: "round"}).bindTooltip(`${l.line} Richtung ${l.dest}`, {sticky: true}).addTo(group);
+  [70, 250, 800, 2500].forEach((m, i) => {
+    const p = pointAlong(pts, m, atEnd);
+    if (!p) return;
+    L.marker(p.pos, {icon: arrowIcon(col, p.brg), keyboard: false, title: `${l.line} Richtung ${l.dest}`}).addTo(group);
+    if (i === 0) bounds.push(p.pos);
+  });
+}
+function drawTransfer(c, t, group){
+  const bounds = [];
+  const fg = tok("--fg"), bg = tok("--surface");
+  const prev = c.legs[t.afterIdx], next = c.legs[t.toIdx];
+  drawVehicleNear(prev, true, group, bounds);
+  drawVehicleNear(next, false, group, bounds);
+  const between = c.legs.slice(t.afterIdx + 1, t.toIdx);
+  between.forEach(l => {
+    const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
+    if (pts.length < 2) return;
+    pts.forEach(p => bounds.push(p));
+    L.polyline(pts, {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8", lineCap: "round"}).bindTooltip(`Fußweg ${l.dur} min`, {sticky: true}).addTo(group);
+  });
+  if (!between.length && prev.toLL && next.fromLL && (prev.toLL[0] !== next.fromLL[0] || prev.toLL[1] !== next.fromLL[1])){
+    L.polyline([prev.toLL, next.fromLL], {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8"}).addTo(group);
+  }
+  if (prev.toLL){ bounds.push(prev.toLL); L.circleMarker(prev.toLL, {radius: 8, color: bg, weight: 3, fillColor: legColor(prev.type), fillOpacity: 1}).bindTooltip(`Aussteigen: ${prev.to}`, {direction: "top", offset: [0, -8]}).addTo(group); }
+  if (next.fromLL){ bounds.push(next.fromLL); L.circleMarker(next.fromLL, {radius: 8, color: fg, weight: 3, fillColor: bg, fillOpacity: 1}).bindTooltip(`Einsteigen: ${next.from}`, {direction: "top", offset: [0, 8]}).addTo(group); }
+  return bounds;
+}
+function drawConn(c, group){
+  const bounds = [];
+  c.legs.forEach(l => {
+    const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
+    if (pts.length < 2) return;
+    pts.forEach(p => bounds.push(p));
+    const walk = l.type === "PEDESTRIAN";
+    if (!walk) L.polyline(pts, {color: tok("--surface"), weight: 9, opacity: .9}).addTo(group);
+    L.polyline(pts, {color: legColor(l.type), weight: walk ? 4 : 6, opacity: 1, dashArray: walk ? "2 8" : null, lineCap: "round"})
+      .bindTooltip(walk ? `Fußweg ${l.dur} min` : `${l.line} Richtung ${l.dest}`, {sticky: true}).addTo(group);
+  });
+  const fg = tok("--fg"), bg = tok("--surface"), acc = tok("--accent");
+  const first = c.legs[0], last = c.legs[c.legs.length - 1];
+  if (first.fromLL) L.circleMarker(first.fromLL, {radius: 7, color: bg, weight: 3, fillColor: fg, fillOpacity: 1}).bindTooltip(`Start: ${first.from} ${fmt(first.depPlan)}`).addTo(group);
+  c.vehicles.slice(1).forEach(v => {
+    if (!v.fromLL) return;
+    const t = c.transfers.find(x => c.legs[x.toIdx] === v);
+    L.circleMarker(v.fromLL, {radius: 8, color: fg, weight: 3, fillColor: bg, fillOpacity: 1})
+      .bindTooltip(`Umstieg: ${v.line} ${fmt(v.depPlan)}${t ? ` (${t.total} min)` : ""}`, {direction: "top", offset: [0, -8]}).addTo(group);
+  });
+  if (last.toLL) L.circleMarker(last.toLL, {radius: 7, color: bg, weight: 3, fillColor: acc, fillOpacity: 1}).bindTooltip(`Ziel: ${last.to} ${fmt(last.arrPlan)}`).addTo(group);
+  return bounds;
+}
+// ---------- GPS-Standort ----------
+const GEO = {pos: null, acc: 0, watchId: null, err: null};
+const GEO_KEY = "schulweg-geo";
+function geoAllowedBefore(){ try { return localStorage.getItem(GEO_KEY) === "1"; } catch(e){ return false; } }
+function startGeo(onFirst){
+  if (!("geolocation" in navigator)){ GEO.err = "Standort wird von diesem Browser nicht unterstützt."; updateGeo(); return; }
+  if (GEO.watchId != null){ if (onFirst && GEO.pos) onFirst(); return; }
+  let first = true;
+  setLocState("wait");
+  GEO.watchId = navigator.geolocation.watchPosition(p => {
+    GEO.pos = [p.coords.latitude, p.coords.longitude]; GEO.acc = p.coords.accuracy || 0; GEO.err = null;
+    try { localStorage.setItem(GEO_KEY, "1"); } catch(e){}
+    setLocState("on"); updateGeo();
+    if (first && onFirst){ first = false; onFirst(); }
+  }, e => {
+    GEO.err = e.code === 1 ? "Standortfreigabe abgelehnt. In iOS: Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites." : "Standort gerade nicht verfügbar.";
+    navigator.geolocation.clearWatch(GEO.watchId); GEO.watchId = null;
+    try { if (e.code === 1) localStorage.removeItem(GEO_KEY); } catch(x){}
+    setLocState("off"); updateGeo();
+  }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 20000});
+}
+function setLocState(st){ document.querySelectorAll(".locbtn").forEach(b => { b.classList.toggle("on", st === "on"); b.classList.toggle("wait", st === "wait"); }); }
+function updateGeo(){
+  for (const m of MAPS.values()) drawGeo(m);
+  document.querySelectorAll(".mapbox").forEach(box => {
+    let n = box.querySelector(".geoerr");
+    if (GEO.err){ if (!n){ n = document.createElement("div"); n.className = "mapnote geoerr"; box.appendChild(n); } n.textContent = GEO.err; }
+    else if (n) n.remove();
+  });
+}
+function drawGeo(m){
+  if (!m.geo) return;
+  m.geo.clearLayers();
+  if (!GEO.pos) return;
+  const me = tok("--me");
+  if (GEO.acc > 15) L.circle(GEO.pos, {radius: GEO.acc, color: me, weight: 1, opacity: .5, fillColor: me, fillOpacity: .12, interactive: false}).addTo(m.geo);
+  L.circleMarker(GEO.pos, {radius: 7, color: "#fff", weight: 3, fillColor: me, fillOpacity: 1}).bindTooltip("Mein Standort", {direction: "top", offset: [0, -8]}).addTo(m.geo);
+}
+const LocControl = () => {
+  const C = L.Control.extend({ options: {position: "topright"}, onAdd(map){
+    const b = L.DomUtil.create("button", "locbtn" + (GEO.pos ? " on" : ""));
+    b.type = "button"; b.title = "Mein Standort"; b.setAttribute("aria-label", "Mein Standort anzeigen");
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, "click", () => startGeo(() => map.setView(GEO.pos, Math.max(map.getZoom(), 15))));
+    return b;
+  }});
+  return new C();
+};
+
+function mountMaps(){
+  const used = new Set();
+  document.querySelectorAll(".map[data-key]").forEach(ph => {
+    const det = ph.closest("details");
+    if ((det && !det.open) || !ph.offsetParent) return;
+    const key = ph.dataset.key, sig = key.slice(key.indexOf(":") + 1);
+    const c = state.conns.find(x => x.sig === sig);
+    if (!c) return;
+    if (!window.L){ ph.outerHTML = `<div class="mapnote">Karte nicht verfügbar (Kartenbibliothek konnte nicht geladen werden).</div>`; return; }
+    used.add(key);
+    let m = MAPS.get(key);
+    if (m){ if (m.el !== ph) ph.replaceWith(m.el); }
+    else {
+      const map = L.map(ph, {scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true, attributionControl: true});
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {subdomains: "abc", maxZoom: 18, attribution: "© OpenStreetMap-Mitwirkende"}).addTo(map);
+      m = {el: ph, map, group: L.layerGroup().addTo(map), geo: L.layerGroup().addTo(map), fitted: false};
+      LocControl().addTo(map);
+      drawGeo(m);
+      MAPS.set(key, m);
+    }
+    m.group.clearLayers();
+    const b = ph.dataset.x != null && c.transfers[+ph.dataset.x] ? drawTransfer(c, c.transfers[+ph.dataset.x], m.group) : drawConn(c, m.group);
+    setTimeout(() => {
+      m.map.invalidateSize();
+      if (!m.fitted && b.length){ m.map.fitBounds(L.latLngBounds(b), {padding: [28, 28], maxZoom: ph.dataset.x != null ? 18 : 15}); m.fitted = true; }
+    }, 0);
+  });
+  for (const [k, m] of MAPS) if (!used.has(k)){ m.map.remove(); MAPS.delete(k); }
+}
+
+function render(viewChanged){
+  const hin = state.dir === "hin";
+  $("title").textContent = titleText(hin);
+  const ctx = state.ctx;
+  let sub = "Live aus dem MVV";
+  if (ctx.mode === "start") sub = `${fmtDay(ctx.day)}: Ankunft bis ${fmt(ctx.latest)} (Schulbeginn ${fmt(ctx.deadline)})`;
+  if (ctx.mode === "end") sub = `${fmtDay(ctx.day)}: Abfahrt ab ${fmt(ctx.earliest)} (Schulende ${fmt(ctx.end)})`;
+  $("subtitle").textContent = sub;
+  syncButtons();
+
+  const conns = state.conns;
+  const best = pickBest(conns, ctx);
+  state.autoBest = best;
+  let sel = best;
+  if (state.pickSig){ const f = conns.find(c => c.sig === state.pickSig); if (f) sel = f; else state.pickSig = null; }
+  const si = sel ? conns.indexOf(sel) : -1;
+  renderHero(sel, ctx, {prev: si > 0, next: si >= 0 && si < conns.length - 1});
+  renderGantt(conns, best, ctx, viewChanged);
+  renderList(conns, best, ctx);
+  renderBoard();
+  mountMaps();
+}
+
+function xplanHtml(c, t, ti, role){
+  const prev = c.legs[t.afterIdx], next = c.legs[t.toIdx];
+  const walkLegs = c.legs.slice(t.afterIdx + 1, t.toIdx).filter(l => l.type === "PEDESTRIAN");
+  const meters = walkLegs.reduce((a, l) => a + pathMeters((l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean)), 0);
+  const key = `${role}x${ti}:${c.sig}`;
+  const open = OPEN_X.has(key) ? " open" : "";
+  const steps = [
+    `<li>🚏 <b>Aussteigen</b> ${esc(prev.to)}${prev.toPlatform ? ` · Gl./Steig ${esc(prev.toPlatform)}` : ""} · an ${fmt(prev.arrReal)} (${esc(prev.line)})</li>`,
+    t.walk ? `<li>🚶 <b>Fußweg</b> ${t.walk} min${meters ? ` (${meters} m)` : ""}${walkLegs.length ? ` nach ${esc(walkLegs[walkLegs.length-1].to)}` : ""}</li>` : `<li>🚶 <b>Kein Fußweg</b> – gleiche Haltestelle</li>`,
+    `<li>🚌 <b>Einsteigen</b> ${esc(next.from)}${next.platform ? ` · Gl./Steig ${esc(next.platform)}${next.platformChanged ? " (geändert)" : ""}` : ""} · ab ${fmt(next.depReal)} (${esc(next.line)})</li>`,
+    `<li class="sub">Puffer ${t.real} min${t.real < 0 ? " – Anschluss wird nicht erreicht" : ""}</li>`
+  ].join("");
+  const pill = `<span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}<svg class="caret" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 9.2a1 1 0 0 1 1.4-.1L12 12.6l4-3.5a1 1 0 1 1 1.3 1.5l-4.6 4a1 1 0 0 1-1.3 0l-4.6-4a1 1 0 0 1-.2-1.4z"/></svg></span>`;
+  return `<details class="xplan" data-xkey="${esc(key)}"${open}><summary aria-label="Umsteigeplan ein- oder ausblenden">${pill}</summary>
+    <ul class="xsteps">${steps}</ul>
+    <div class="mapbox"><div class="map" data-key="${esc(key)}" data-x="${ti}" role="img" aria-label="Karte des Umstiegs"></div></div></details>`;
+}
+const OPEN_X = new Set();
+function legsHtml(c, role){
+  return c.legs.map((l, i) => {
+    const walk = l.type === "PEDESTRIAN";
+    const t = c.transfers.find(x => x.toIdx === i);
+    const xfer = t ? `<div class="xfer">${xplanHtml(c, t, c.transfers.indexOf(t), role)}</div>` : "";
+    const body = walk
+      ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
+      : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir plat">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
+         <div class="chips">${chip(l)}<span class="dir">Richtung ${esc(l.dest)}</span> ${delayHtml(l.depPlan, l.depDelay, l.rt, l.cancelled)}</div>
+         <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}${dbHtml(dbFor(l, "ar"), l.arrReal, l.cancelled)}</div>
+         ${l.msgs.map(m => `<div class="note">⚠︎ ${esc(m)}</div>`).join("")}`;
+    return `${xfer}<div class="leg${walk ? " walk" : ""}" style="--c:${colorVar(l.type)}">
+      <div class="tm">${walk ? "" : timeHtml(l.depPlan, l.depReal, l.depDelay, l.rt) + dbHtml(dbFor(l, "dp"), l.depReal, l.cancelled)}</div><div class="rail"></div><div class="txt">${body}</div></div>`;
+  }).join("");
+}
+function headHtml(c, ctx, isBest){
+  const st = connStatus(c, ctx);
+  return `<div class="times">${timeHtml(c.depPlan, c.depReal, null, c.anyRt)} → ${timeHtml(c.arrPlan, c.arrReal, null, c.anyRt)}</div>
+      <div class="meta">${dateHtml(c.depPlan)}${diffMin(c.arrReal, c.depReal)} min · ${Math.max(0, c.vehicles.length - 1)}× Umstieg</div>
+      <div class="row2">${isBest ? '<span class="pill ok">Empfohlen</span>' : ""}<span class="pill ${st.cls}">${st.txt}</span>${connDbDiffers(c) ? '<span class="pill warn" title="Die DB meldet für die S-Bahn eine andere Zeit als der MVV">DB weicht ab</span>' : ""}${c.legs.map(chip).join("")}<span class="sub">über ${esc(short(c.via))}</span></div>`;
+}
+function renderHero(c, ctx, nav){
+  const el = $("hero");
+  if (!c){ el.innerHTML = `<div class="tag">Beste Verbindung</div><div class="empty">Für diesen Zeitraum wurden keine Verbindungen gefunden.</div>`; return; }
+  const mins = diffMin(c.depReal, new Date());
+  let cd = "";
+  if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
+  const navHtml = `<div class="nav"><button type="button" data-nav="-1"${nav && nav.prev ? "" : " disabled"}>◀ Früher</button><button type="button" data-nav="1"${nav && nav.next ? "" : " disabled"}>Später ▶</button></div>`;
+  el.innerHTML = `<div class="tagrow"><div class="tag">Beste Verbindung${cd}</div>${navHtml}</div>
+    <div class="card-head">${headHtml(c, ctx, false)}</div>
+    <div class="legs">${legsHtml(c, "hero")}</div>
+    ${mapHtml("hero", c)}`;
+}
+
+function short(name){ return String(name || "").replace(/^Weichs,\s*/, "Weichs ").replace(/ Bf\. (Ost|West)$/, " $1").replace(/\s*\(S\)\s*/, " "); }
+
+function renderGantt(conns, best, ctx, viewChanged){
+  const box = $("gantt");
+  if (!conns.length){ box.innerHTML = `<div class="empty" style="padding:0 12px">Keine Verbindungen.</div>`; return; }
+  const oldScroll = box.querySelector(".gscroll");
+  const keepX = (!viewChanged && oldScroll) ? oldScroll.scrollLeft : null;
+  let tMin = Math.min(...conns.map(c => Math.min(c.depPlan, c.depReal)));
+  let tMax = Math.max(...conns.map(c => Math.max(c.arrPlan, c.arrReal)));
+  const marks = [];
+  if (ctx.mode === "start"){ marks.push({t: ctx.deadline, label: "Schulbeginn", cls:"bad"}); tMax = Math.max(tMax, +ctx.deadline); }
+  if (ctx.mode === "end"){ marks.push({t: ctx.end, label: "Schulende", cls:"ok"}); tMin = Math.min(tMin, +ctx.end); }
+  const now = new Date();
+  if (now > tMin - 600000 && now < tMax) { marks.push({t: now, label: "jetzt", cls:"now"}); tMin = Math.min(tMin, +now); }
+  tMin = Math.floor(tMin / 600000) * 600000 - 300000; tMax = Math.ceil(tMax / 600000) * 600000 + 300000;
+  const PX = 9;                       // Pixel pro Minute
+  const top = 34, rowH = 34, H = top + conns.length * rowH + 22;
+  const W = Math.round((tMax - tMin) / 60000 * PX) + 56;
+  const x = t => 28 + (t - tMin) / 60000 * PX;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zeitstrahl der Verbindungen">`;
+  for (let t = Math.ceil(tMin / 300000) * 300000; t <= tMax; t += 300000){
+    const d = new Date(t), major = d.getMinutes() % 15 === 0;
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${H - 18}" stroke="var(--line)" stroke-width="${major ? 1.2 : 0.6}"/>`;
+    if (major) s += `<text class="axis" x="${x(t)}" y="17" text-anchor="middle">${fmt(d)}</text>`;
+    else if (d.getMinutes() % 5 === 0) s += `<text class="axis minor" x="${x(t)}" y="17" text-anchor="middle">${String(d.getMinutes()).padStart(2,"0")}</text>`;
+  }
+  let fixed = `<svg width="58" height="${H}" viewBox="0 0 58 ${H}">`;
+  conns.forEach((c, i) => {
+    const y = top + i * rowH;
+    const st = connStatus(c, ctx);
+    if (c === best){
+      s += `<rect x="0" y="${y}" width="${W}" height="${rowH - 4}" fill="color-mix(in srgb, var(--accent) 14%, transparent)"/>`;
+      fixed += `<rect x="0" y="${y}" width="58" height="${rowH - 4}" fill="color-mix(in srgb, var(--accent) 14%, transparent)"/>`;
+    }
+    const gLate = c.anyRt && diffMin(c.depReal, c.depPlan) > 0;
+    fixed += `<text class="lbl" x="50" y="${y + 19}" text-anchor="end" ${st.cls === "bad" || gLate ? 'style="fill:var(--bad)"' : ""}>${fmt(gLate ? c.depReal : c.depPlan)}</text>`;
+    s += `<line x1="${x(c.depReal)}" x2="${x(c.arrReal)}" y1="${y + 15}" y2="${y + 15}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+    c.legs.forEach(l => {
+      const x1 = x(l.depReal), x2 = Math.max(x(l.arrReal), x1 + 3);
+      const fill = colorVar(l.type);
+      if (l.type === "PEDESTRIAN"){
+        s += `<line x1="${x1}" x2="${x2}" y1="${y + 15}" y2="${y + 15}" stroke="${fill}" stroke-width="4" stroke-dasharray="3 3"/>`;
+      } else {
+        s += `<rect x="${x1}" y="${y + 5}" width="${x2 - x1}" height="20" rx="4" fill="${fill}" ${l.cancelled ? 'opacity=".35"' : ""}/>`;
+        if (x2 - x1 > 36) s += `<text class="seglbl" x="${(x1 + x2) / 2}" y="${y + 19}" text-anchor="middle">${esc(l.line)}</text>`;
+        if (l.rt && l.depDelay > 0) s += `<rect x="${x(l.depPlan)}" y="${y + 26}" width="${Math.max(2, x1 - x(l.depPlan))}" height="3" fill="var(--bad)"/>`;
+      }
+    });
+    c.transfers.forEach(t => { if (t.status !== "ok"){ const lx = x(c.legs[t.toIdx].depReal); s += `<circle cx="${lx}" cy="${y + 15}" r="6" fill="none" stroke="var(--${t.status === "bad" ? "bad" : "warn"})" stroke-width="2.5"/>`; } });
+  });
+  marks.forEach(m => {
+    const col = m.cls === "now" ? "var(--fg)" : m.cls === "bad" ? "var(--bad)" : "var(--ok)";
+    s += `<line x1="${x(m.t)}" x2="${x(m.t)}" y1="${top - 8}" y2="${H - 16}" stroke="${col}" stroke-width="2" ${m.cls === "now" ? 'stroke-dasharray="4 3"' : ""}/>`;
+    s += `<text x="${x(m.t) + 4}" y="${H - 4}" style="fill:${col};font-weight:700;font-size:12px">${m.label} ${fmt(new Date(m.t))}</text>`;
+  });
+  s += `</svg>`; fixed += `</svg>`;
+  box.innerHTML = `<div class="gwrap"><div class="gfix">${fixed}</div><div class="gscroll" id="gscroll">${s}</div></div>
+    <div class="ghint">Seitlich wischen, um den Zeitstrahl zu verschieben.</div>
+    <div class="legend"><span><i style="background:var(--s2)"></i>S-Bahn</span><span><i style="background:var(--bus)"></i>Regionalbus</span><span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 3px,transparent 3px 6px)"></i>Fußweg</span><span><i style="background:var(--bad);height:3px"></i>Verspätung</span><span><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i>beste Verbindung</span></div>`;
+  const sc = $("gscroll");
+  if (keepX != null) sc.scrollLeft = keepX;
+  else if (best) sc.scrollLeft = Math.max(0, x(Math.min(+best.depReal, +now > tMin ? +now : Infinity)) - sc.clientWidth / 3);
+}
+
+function renderList(conns, best, ctx){
+  const el = $("list");
+  if (!conns.length){ el.innerHTML = `<div class="empty">Keine Verbindungen gefunden.</div>`; return; }
+  const openSet = new Set([...el.querySelectorAll("details[open]")].map(d => d.dataset.sig));
+  el.innerHTML = conns.map(c => {
+    const st = connStatus(c, ctx);
+    const isBest = c === best;
+    const dim = st.txt === "abgefahren" || st.txt === "zu spät" || c.cancelled;
+    const open = openSet.has(c.sig) ? " open" : "";
+    return `<details class="card${isBest ? " best" : ""}${dim ? " dim" : ""}" data-sig="${esc(c.sig)}"${open}>
+      <summary>${headHtml(c, ctx, isBest)}</summary>
+      <div class="legs">${legsHtml(c, "card")}${mapHtml("card", c)}</div>
+    </details>`;
+  }).join("");
+}
+
+function renderBoard(){
+  const hin = state.dir === "hin";
+  $("boardTitle").textContent = "Live-Abfahrten " + (hin ? SET.startStop.name : SET.endStop.name);
+  const el = $("board");
+  if (state.board === null){ el.innerHTML = `<div class="empty" style="padding:12px">Abfahrtstafel gerade nicht verfügbar.</div>`; return; }
+  if (!state.board.length){ el.innerHTML = `<div class="empty" style="padding:12px">Keine passenden Abfahrten in nächster Zeit.</div>`; return; }
+  el.innerHTML = `<table><thead><tr><th>Ab</th><th>Linie</th><th>Ziel</th><th style="text-align:right">Status</th></tr></thead><tbody>` +
+    state.board.map(d => {
+      const p = new Date(d.plannedDepartureTime), r = new Date(d.realtimeDepartureTime || d.plannedDepartureTime);
+      const del = d.realtime ? (d.delayInMinutes ?? 0) : null;
+      return `<tr><td>${timeHtml(p, r, del, d.realtime)}</td><td>${chip({type:d.transportType, line:d.label})}</td><td>${esc(d.destination)}${d.platform ? ` <span class="sub plat">Gl. ${esc(d.platform)}${d.platformChanged ? "!" : ""}</span>` : ""}</td><td class="r">${delayHtml(p, del, d.realtime, d.cancelled)}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+}
+
+// ---------- Steuerung ----------
+// Schultage (Mo–Fr): bis 10:00 "Zur Schule", danach "Nach Hause". Wochenende: 4:00–10:00 "Zur Schule".
+function autoDir(now = new Date()){
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (isWeekday(now)) return mins < 10 * 60 ? "hin" : "rueck";
+  return (mins >= 4 * 60 && mins < 10 * 60) ? "hin" : "rueck";
+}
+let manualChoice = false;   // nach einem Klick auf die Umschalter keine Automatik mehr
+function autoDefaults(){
+  state.dir = autoDir();
+  state.when = "now";
+}
+function applyAuto(){
+  if (manualChoice || state.when !== "now") return false;
+  const d = autoDir();
+  if (d === state.dir) return false;
+  state.dir = d; switchView(); return true;
+}
+function switchView(){
+  document.body.classList.add("stale");
+  $("title").textContent = titleText(state.dir === "hin");
+  state.loading = true; syncButtons();
+  load();
+}
+document.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => {
+  if (state.dir === b.dataset.dir && !state.loading) return;
+  manualChoice = true;
+  state.dir = b.dataset.dir;
+  if (state.when === "start" && state.dir === "rueck") state.when = "end";
+  if (state.when === "end" && state.dir === "hin") state.when = "start";
+  switchView();
+}));
+document.querySelectorAll("[data-when]").forEach(b => b.addEventListener("click", () => {
+  if (state.when === b.dataset.when && !state.loading) return;
+  manualChoice = true;
+  state.when = b.dataset.when;
+  if (state.when === "start") state.dir = "hin";
+  if (state.when === "end") state.dir = "rueck";
+  switchView();
+}));
+$("reload").addEventListener("click", () => load());
+
+// ---------- Einstellungen-Dialog ----------
+const dlg = $("settings");
+const hm = (h, m) => `${h}:${p2(m)}`;
+const minus = (h, m, d) => { const t = h * 60 + m - d; return hm(Math.floor(t / 60), ((t % 60) + 60) % 60); };
+let draftStops = {start: null, end: null};   // im Dialog gewählte Haltestellen, erst mit „Speichern“ übernommen
+
+// Haltestellensuche: MVG-Fahrplanauskunft (deckt den MVV ab); nur Haltestellen, keine Adressen oder Orte
+const TYPE_NAMES = {SBAHN: "S-Bahn", UBAHN: "U-Bahn", TRAM: "Tram", BUS: "Bus", REGIONAL_BUS: "Regionalbus", BAHN: "Bahn"};
+async function searchStops(q, signal){
+  const r = await fetch(`${API}/locations?query=${encodeURIComponent(q)}`, {signal, headers: {"Accept": "application/json"}});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  const arr = Array.isArray(j) ? j : (j && (j.locations || j.results)) || [];
+  const seen = new Set(), out = [];
+  for (const it of arr){
+    const id = it.globalId || it.stationGlobalId;
+    if (!id || seen.has(id) || (it.type && it.type !== "STATION") || !/^de:09\d+:\d+/.test(id)) continue;
+    seen.add(id);
+    out.push({id, name: it.name || it.place || id, place: it.place || "", types: (it.transportTypes || []).map(t => TYPE_NAMES[t] || "").filter(Boolean)});
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+function setupStopField(kind){
+  const K = kind === "start" ? "Start" : "End";
+  const input = $("set" + K + "Stop"), list = $("sugg" + K), chosen = $("chosen" + K);
+  let timer = null, ctrl = null, seq = 0;
+  const hide = () => { list.hidden = true; list.innerHTML = ""; };
+  const showChosen = () => {
+    const c = draftStops[kind];
+    if (!c){ chosen.textContent = ""; return; }
+    const differs = input.value.trim() !== c.name;
+    chosen.className = "chosen" + (differs ? " warn" : "");
+    chosen.textContent = differs ? `Noch nicht übernommen. Bitte aus der Liste wählen. Aktuell: ${c.name}` : `Gewählt: ${c.name}${c.place && !c.name.includes(c.place.split(" ")[0]) ? " (" + c.place + ")" : ""}`;
+  };
+  const pick = it => { draftStops[kind] = {id: it.id, name: it.name, place: it.place}; input.value = it.name; hide(); showChosen(); };
+  const render = items => {
+    list.innerHTML = items.length ? items.map((it, i) => `<li><button type="button" data-i="${i}">${esc(it.name)}<small>${esc([it.place && !it.name.includes(it.place.split(" ")[0]) ? it.place : "", it.types.join(" · ")].filter(Boolean).join(" · "))}</small></button></li>`).join("") : `<li class="msg">Keine Haltestelle gefunden.</li>`;
+    list.hidden = false;
+    list._items = items;
+  };
+  input.addEventListener("input", () => {
+    showChosen();
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2){ hide(); return; }
+    timer = setTimeout(async () => {
+      const my = ++seq;
+      if (ctrl) ctrl.abort();
+      ctrl = new AbortController();
+      const kill = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const items = await searchStops(q, ctrl.signal);
+        if (my === seq) render(items);
+      } catch(e){
+        if (my !== seq || (e && e.name === "AbortError" && my !== seq)) return;
+        list.innerHTML = `<li class="msg">Suche gerade nicht möglich (${esc(e && e.message || e)}).</li>`; list.hidden = false; list._items = [];
+      } finally { clearTimeout(kill); }
+    }, 300);
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); if (!list.hidden && list._items && list._items[0]) pick(list._items[0]); }
+    else if (e.key === "ArrowDown"){ const b = list.querySelector("button"); if (b){ e.preventDefault(); b.focus(); } }
+  });
+  list.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b && list._items) pick(list._items[+b.dataset.i]); });
+  list.addEventListener("keydown", e => {
+    const bs = [...list.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && bs[i + 1]){ e.preventDefault(); bs[i + 1].focus(); }
+    if (e.key === "ArrowUp"){ e.preventDefault(); (bs[i - 1] || input).focus(); }
+  });
+  return {input, hide, showChosen};
+}
+const stopFields = {start: setupStopField("start"), end: setupStopField("end")};
+
+function showSettingsTab(t){
+  document.querySelectorAll("[data-stab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.stab === t)));
+  for (const k of ["route", "times", "db"]) $("sp-" + k).hidden = k !== t;
+}
+document.querySelectorAll("[data-stab]").forEach(b => b.addEventListener("click", () => showSettingsTab(b.dataset.stab)));
+const activeSettingsTab = () => (document.querySelector("[data-stab][aria-selected=true]") || {dataset: {stab: "route"}}).dataset.stab;
+
+function fillSettings(v){
+  draftStops = {start: v.startStop, end: v.endStop};
+  $("setStartStop").value = v.startStop.name; $("setEndStop").value = v.endStop.name;
+  stopFields.start.showChosen(); stopFields.end.showChosen();
+  $("setSchoolStart").value = v.schoolStart; $("setSchoolEnd").value = v.schoolEnd;
+  $("setStart").value = v.startLead; $("setEnd").value = v.endLead;
+  $("setDbOn").checked = v.dbOn; $("setDbProxy").value = v.dbProxy; $("setDbId").value = v.dbId; $("setDbKey").value = v.dbKey;
+  $("setError").textContent = "";
+  previewSettings();
+}
+function readSettings(){
+  return {
+    startStop: draftStops.start || SET.startStop, endStop: draftStops.end || SET.endStop,
+    schoolStart: $("setSchoolStart").value, schoolEnd: $("setSchoolEnd").value,
+    startLead: clampInt($("setStart").value, 20, 240, DEFAULTS.startLead),
+    endLead: clampInt($("setEnd").value, 0, 120, DEFAULTS.endLead),
+    dbOn: $("setDbOn").checked, dbProxy: $("setDbProxy").value.trim(), dbId: $("setDbId").value.trim(), dbKey: $("setDbKey").value.trim()
+  };
+}
+function dbErrText(e){
+  const st = e && e.status;
+  if (st === 401 || st === 403) return `Letzter Abgleich fehlgeschlagen: Die DB lehnt den Zugang ab (HTTP ${st}). Prüfen, ob die Anwendung im DB API Marketplace „OpenBoards“ (Plan Free) abonniert hat und Client-ID und Client-Secret richtig eingetragen sind.`;
+  if (st === 429) return "Letzter Abgleich fehlgeschlagen: zu viele Anfragen an die DB (HTTP 429). Kurz warten.";
+  if (st) return `Letzter Abgleich fehlgeschlagen: DB-Fehler HTTP ${st}${e.detail ? ` (${e.detail})` : ""}.`;
+  if (e && e.name === "AbortError") return "Letzter Abgleich fehlgeschlagen: Die DB hat nicht rechtzeitig geantwortet.";
+  return "Letzter Abgleich fehlgeschlagen: Der Browser hat die Anfrage blockiert oder es gibt keine Verbindung. Dann hilft nur der Proxy (db-proxy/worker.js).";
+}
+function previewSettings(){
+  const v = readSettings();
+  const st = parseHM(v.schoolStart, SCHOOL_START), en = parseHM(v.schoolEnd, SCHOOL_END);
+  $("setPreview").textContent = `Zur Schule: Abfahrten ab ${minus(st.h, st.m, v.startLead)} Uhr · Nach Hause: Abfahrten ab ${minus(en.h, en.m, v.endLead)} Uhr`;
+  const ready = v.dbProxy || (v.dbId && v.dbKey);
+  $("setDbState").textContent = !v.dbOn ? "DB-Abgleich ist aus." : ready ? (DB.status === "err" ? dbErrText(DB.lastErr) : "DB-Abgleich ist eingerichtet.") : "Für den Abgleich fehlen Client-ID und API-Key oder eine Proxy-Adresse.";
+}
+$("settingsForm").addEventListener("input", previewSettings);
+$("openSettings").addEventListener("click", () => {
+  fillSettings(SET);
+  showSettingsTab("route");
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+});
+const closeDlg = () => { stopFields.start.hide(); stopFields.end.hide(); if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); };
+$("setCancel").addEventListener("click", closeDlg);
+$("setReset").addEventListener("click", () => {
+  const t = activeSettingsTab(), v = readSettings();
+  if (t === "route") fillSettings({...v, startStop: DEFAULT_STOPS.start, endStop: DEFAULT_STOPS.end});
+  else if (t === "times") fillSettings({...v, schoolStart: DEFAULTS.schoolStart, schoolEnd: DEFAULTS.schoolEnd, startLead: DEFAULTS.startLead, endLead: DEFAULTS.endLead});
+  else fillSettings({...v, dbOn: false, dbProxy: "", dbId: "", dbKey: ""});
+});
+$("settingsForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = readSettings(), err = $("setError");
+  if (!parseHM(v.schoolStart) || !parseHM(v.schoolEnd)){ err.textContent = "Bitte Schulbeginn und Schulende als Uhrzeit angeben."; showSettingsTab("times"); return; }
+  if (v.startStop.id === v.endStop.id){ err.textContent = "Start und Ziel müssen verschiedene Haltestellen sein."; showSettingsTab("route"); return; }
+  const dbChanged = v.dbProxy !== SET.dbProxy || v.dbId !== SET.dbId || v.dbKey !== SET.dbKey || v.dbOn !== SET.dbOn;
+  SET = v; saveSettings(v); applyTimes(); updateLabels();
+  state.pickSig = null;
+  if (dbChanged){ DB.cache.clear(); DB.res.clear(); DB.status = null; DB.lastErr = null; try { localStorage.removeItem("schulweg-db-eva"); } catch(e){} }
+  closeDlg();
+  switchView();
+});
+$("hero").addEventListener("click", e => {
+  const b = e.target.closest("[data-nav]");
+  if (!b || b.disabled) return;
+  const cur = state.pickSig || (state.autoBest && state.autoBest.sig);
+  const i = state.conns.findIndex(c => c.sig === cur);
+  const n = state.conns[i + (+b.dataset.nav)];
+  if (!n) return;
+  state.pickSig = n.sig;
+  render(false);
+});
+function showTab(t){
+  state.tab = t;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  for (const k of ["best", "gantt", "all"]) $("tab-" + k).hidden = k !== t;
+  if (t === "gantt" && state.conns.length) renderGantt(state.conns, state.autoBest, state.ctx, true);
+  mountMaps();
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+const onToggle = e => { const d = e.target; if (d.classList && d.classList.contains("card") && d.open) $("list").querySelectorAll("details.card[open]").forEach(o => { if (o !== d) o.open = false; }); if (d.dataset && d.dataset.xkey){ d.open ? OPEN_X.add(d.dataset.xkey) : OPEN_X.delete(d.dataset.xkey); } mountMaps(); };
+$("list").addEventListener("toggle", onToggle, true);
+$("hero").addEventListener("toggle", onToggle, true);
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (state.conns.length && !state.loading) render(false); }, 200); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !applyAuto()) load(); });
+
+autoDefaults();
+updateLabels();
+syncButtons();
+if (geoAllowedBefore()) startGeo();
+load();
+setInterval(() => { if (!document.hidden && !applyAuto()) load(); }, REFRESH_MS);
+// Countdown jede 20 s neu zeichnen, ohne neu zu laden
+setInterval(() => { if (state.conns.length && !state.loading) render(false); }, 20000);
+})();
+</script>
+</body>
+</html>

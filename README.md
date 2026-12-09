@@ -17,3 +17,7 @@ Die Seite nutzt die DB-Schnittstelle **OpenBoards** (DB InfraGO, Nachfolger von 
 1. Im [DB API Marketplace](https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards) anmelden, eine Anwendung anlegen und OpenBoards mit dem Plan **Free** abonnieren. Man erhält Client-ID und Client-Secret.
 2. Variante A: Client-ID und Client-Secret direkt in den Einstellungen eintragen. Die DB erlaubt Browser-Anfragen (CORS); die Schlüssel liegen dann nur im localStorage des Geräts.
 3. Variante B: `db-proxy/worker.js` als Cloudflare Worker anlegen, `DB_CLIENT_ID`, `DB_API_KEY` (Client-Secret) und `ALLOW_ORIGIN=https://otrumpf.github.io` als Secrets setzen und die Worker-Adresse in den Einstellungen unter „Proxy-Adresse“ eintragen. Dann bleiben die Schlüssel ganz aus dem Browser.
+
+## Dev-Version
+
+`index-dev.html` ist die Entwicklungsversion (https://otrumpf.github.io/Schulweg-Weichs/index-dev.html) mit Einstellungen in drei Tabs: **Schulweg** (Start- und Ziel-Haltestelle per MVV-Suche), **Zeiten** (Schulbeginn, Schulende, Vorlaufzeiten) und **DB-Vergleich**. Sie speichert unter einem eigenen Schlüssel (`schulweg-settings-dev`) und übernimmt beim ersten Start die Werte der normalen Seite. `index.html` bleibt unverändert.
