@@ -1,58 +1,119 @@
-# MVV-Schulweg
+<p align="center">
+  <img src="apple-touch-icon.png" alt="App-Symbol von MVV-Schulweg" width="120">
+</p>
 
-Live-Seite für den täglichen Schulweg mit dem MVV: S-Bahn und Bus von Dachau Hauptbahnhof zur Realschule Weichs (und zurück). Die Seite zeigt immer die beste Verbindung samt Alternativen, Umstiege, Fußwege, Verspätungen und eine Karte.
+<h1 align="center">MVV-Schulweg</h1>
 
-**Aufrufen:** https://otrumpf.github.io/MVV-Schulweg/ (Safari auf iPhone/iPad, aber auch jeder andere Browser am Handy oder Computer). Über „Zum Home-Bildschirm“ lässt sich die Seite wie eine App ablegen (Symbol: `apple-touch-icon.png`).
+<p align="center">
+  Live-Abfahrten, Umstiege und Verspätungen für den täglichen Weg im MVV-Gebiet.<br>
+  Als Web-App für iPhone, iPad und jeden anderen Browser.
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/beste-verbindung.png" alt="Beste Verbindung mit Umstiegsplan und Karte" width="300">
+</p>
+
+MVV-Schulweg zeigt dir, wie du von einer Haltestelle zur nächsten kommst: S-Bahn, Bus und Fußwege, mit Umstiegen, Verspätungen und einer Karte. Die Seite wählt automatisch die beste Verbindung aus und zeigt alle Alternativen daneben. Du siehst sofort, ob ein Anschluss passt oder gefährdet ist.
+
+Ursprünglich entstand die Seite für den Schulweg von Dachau Hauptbahnhof zur Realschule Weichs. Start und Ziel sind aber frei wählbar: Du kannst jede Haltestelle im MVV-Gebiet eintragen, auch mehrere (siehe [Einstellungen](#einstellungen)). Die beiden Haltestellen aus der Ursprungsidee sind lediglich die Vorgabe.
+
+**Aufrufen:** https://otrumpf.github.io/MVV-Schulweg/
+
+Die Seite läuft in Safari auf iPhone und iPad, aber auch in jedem anderen Browser am Handy oder Computer. Eine Installation ist nicht nötig. Über „Zum Home-Bildschirm“ in Safari legst du die Seite wie eine App ab und erhältst das Symbol oben.
+
+## So benutzt du die Seite
+
+### 1. Richtung und Zeitpunkt wählen
+
+Oben legst du fest, wohin es geht und wann du losfahren oder ankommen möchtest:
+
+- **Zur Schule** fährt vom Start zum Ziel, **Nach Hause** in die Gegenrichtung. Die Seite wählt die Richtung beim Öffnen selbst: Mo–Fr bis 10 Uhr „Zur Schule“, danach „Nach Hause“. Am Wochenende gilt „Zur Schule“ nur von 4 bis 10 Uhr.
+- **Jetzt** zeigt die nächsten Verbindungen ab sofort. **Schulbeginn** und **Schulende** zeigen die Verbindungen für den nächsten Schultag (Vorgaben 7:55 und 12:45 Uhr, einstellbar).
+
+Mit **Aktualisieren** lädst du die Daten sofort neu. Sonst aktualisiert sich die Seite jede Minute, solange sie offen ist.
+
+### 2. Die beste Verbindung ansehen
+
+Der Tab **Beste Verbindung** zeigt die empfohlene Fahrt: Abfahrt und Ankunft, Dauer, Umstiege und den Hinweis „Anschluss passt“ oder „Anschluss gefährdet“. Darunter folgt der Umsteigeplan mit Linien, Gleisen und Fußwegen sowie eine Karte mit dem Linienverlauf. Mit **Früher** und **Später** blätterst du zu anderen Fahrten.
+
+Verspätungen erkennst du an der Farbe: Die tatsächliche Zeit steht in Rot, die Planzeit daneben. Ohne Echtzeitmeldung steht „Fahrplan“.
+
+### 3. Alle Verbindungen vergleichen
+
+Der Tab **Alle Verbindungen** listet jede passende Fahrt mit Umstiegen und Verspätungen. Die empfohlene Fahrt ist grün umrandet.
+
+<p align="center">
+  <img src="docs/screenshots/alle-verbindungen.png" alt="Liste aller Verbindungen" width="300">
+</p>
+
+Der Tab **Zeitplan** stellt dieselben Fahrten als Zeitstrahl dar. So erkennst du auf einen Blick, wie lange Fahrten und Wartezeiten dauern und wo Verspätungen (rote Striche) einen Anschluss gefährden. Auf dem Handy wischst du seitlich, um den Zeitstrahl zu verschieben.
+
+<p align="center">
+  <img src="docs/screenshots/zeitplan.png" alt="Zeitplan als Zeitstrahl" width="620">
+</p>
+
+> Die Screenshots zeigen Beispieldaten und wurden zu Dokumentationszwecken erstellt. Die Live-Seite zeigt immer die aktuellen Daten.
 
 ## Funktionen
 
-- **Richtung:** „Zur Schule“ und „Nach Hause“. Mo–Fr bis 10 Uhr wird automatisch „Zur Schule“ gewählt, danach „Nach Hause“ (am Wochenende „Zur Schule“ nur von 4 bis 10 Uhr).
-- **Zeitpunkt:** „Jetzt“, „Schulbeginn“ oder „Schulende“ (Vorgaben 7:55 und 12:45, einstellbar).
-- **Ansichten:** „Beste Verbindung“, „Zeitplan“ (Gantt-Darstellung) und „Alle Verbindungen“.
-- **Echtzeit:** Abfahrts- und Ankunftszeiten mit Verspätung. Die tatsächliche Zeit steht in Rot, die Planzeit daneben. Ohne Echtzeitmeldung steht „Fahrplan“. Die Seite aktualisiert sich jede Minute, solange sie offen ist.
-- **Umsteigeplan:** Bus- und Bahnlinien mit Richtungspfeilen, Fußwege mit Entfernung.
-- **Karte:** OpenStreetMap mit Linienverlauf, Fußweg und Umsteigepunkten; die Daten-Boxen erscheinen beim Antippen, der eigene Standort (GPS) lässt sich einblenden.
+- **Beste Verbindung mit Alternativen:** Die Seite wählt die passende Fahrt automatisch aus und zeigt die übrigen daneben.
+- **Echtzeit:** Abfahrts- und Ankunftszeiten mit Verspätung. Ohne Echtzeitmeldung steht „Fahrplan“.
+- **Umstiegsprüfung:** Die Seite warnt, wenn ein Anschluss knapp ist oder verpasst würde.
+- **Umsteigeplan:** Bus- und Bahnlinien mit Richtungspfeilen und Gleisen, Fußwege mit Entfernung.
+- **Karte:** OpenStreetMap mit Linienverlauf, Fußweg und Umstiegspunkten. Die Daten erscheinen beim Antippen, der eigene Standort (GPS) lässt sich einblenden.
 - **Abfahrtsdatum:** Liegt eine Fahrt nicht heute, steht das Datum oben rechts an der Karte (z. B. „Di., 1. Dez.“).
+- **Mehrere Start- und Zielpunkte:** bis zu drei je Seite, Wechsel per Auswahlfeld in der Überschrift.
 - **Hell/Dunkel:** folgt der Systemeinstellung.
 
-Berücksichtigt werden die S2 (Dachau – Vierkirchen-Esterhofen und Dachau – Markt Indersdorf) sowie die Anschlussbusse (u. a. 708/708V, 729, 772V, 785, 727V).
+## Einstellungen
 
-## Einstellungen (Zahnrad)
+Das Zahnrad oben rechts öffnet die Einstellungen. Sie werden nur auf dem jeweiligen Gerät im Browser gespeichert. „Vorgaben“ setzt den geöffneten Tab zurück.
 
-Die Einstellungen haben vier Tabs und werden nur auf dem jeweiligen Gerät im Browser gespeichert (localStorage, Schlüssel `schulweg-settings-dev`; beim ersten Start werden vorhandene Werte aus `schulweg-settings` übernommen). „Vorgaben“ setzt den jeweiligen Tab zurück.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/einstellungen-schulweg.png" alt="Einstellungen: Schulweg" width="230"></td>
+    <td align="center"><img src="docs/screenshots/einstellungen-zeiten.png" alt="Einstellungen: Zeiten" width="230"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/einstellungen-db.png" alt="Einstellungen: DB-Vergleich" width="230"></td>
+    <td align="center"><img src="docs/screenshots/einstellungen-qr.png" alt="Einstellungen: QR-Code" width="230"></td>
+  </tr>
+</table>
 
-- **Schulweg:** bis zu 3 Start- und 3 Ziel-Haltestellen, gesucht in der MVV-Fahrplanauskunft. „Zur Schule“ fährt vom Start zum Ziel, „Nach Hause“ zurück. Gibt es mehrere Punkte, wechselt man über das Auswahlfeld in der Überschrift.
-- **Zeiten:** Schulbeginn und Schulende sowie die Vorlaufzeiten. Vorgabe „Zur Schule“: Verbindungen ab 110 min vor Schulbeginn (also ab 6:05); „Nach Hause“: ab 15 min vor Schulende (ab 12:30).
-- **DB-Vergleich:** siehe unten.
-- **QR-Code** (Symbol): zeigt den Link zur Seite als QR-Code, um sie schnell auf ein anderes Gerät zu übertragen.
+- **Schulweg:** Hier legst du Start und Ziel fest, jeweils bis zu drei Haltestellen. Gib den Namen ein und wähle die Haltestelle aus der Vorschlagsliste. Es werden nur Haltestellen der MVV-Fahrplanauskunft angeboten. Gibt es mehrere Punkte, wechselst du über das Auswahlfeld in der Überschrift.
+- **Zeiten:** Schulbeginn und Schulende sowie die Vorlaufzeiten. Vorgabe „Zur Schule“: Verbindungen ab 110 Minuten vor Schulbeginn (also ab 6:05 Uhr). „Nach Hause“: ab 15 Minuten vor Schulende (ab 12:30 Uhr).
+- **DB-Vergleich:** gleicht S-Bahn-Zeiten mit der Deutschen Bahn ab, siehe [DB-Vergleich einrichten](#db-vergleich-einrichten-optional).
+- **QR-Code** (Symbol rechts): zeigt den Link zur Seite als QR-Code, damit du sie schnell auf ein anderes Gerät überträgst.
 
 ## Datenquellen
 
-- **MVG-Schnittstelle** `https://www.mvg.de/api/bgw-pt/v3` (Routen, Abfahrten, Haltestellensuche). Sie ist inoffiziell, erlaubt aber Browser-Anfragen (CORS) und ist nur für private Nutzung gedacht. Die MVV-EFA-Schnittstelle hat kein CORS und wird nicht verwendet.
+- **MVG-Schnittstelle** `https://www.mvg.de/api/bgw-pt/v3` für Verbindungen, Abfahrten und die Haltestellensuche. Sie ist inoffiziell, erlaubt aber Browser-Anfragen (CORS) und ist nur für die private Nutzung gedacht. Die MVV-EFA-Schnittstelle erlaubt keine Browser-Anfragen und wird deshalb nicht verwendet.
 - **Karte:** OpenStreetMap-Kacheln und Leaflet (cdnjs). Der QR-Code wird mit „qrcode-generator“ (MIT) direkt in der Seite erzeugt.
 - **DB OpenBoards** (optional), siehe unten.
+
+Verspätungen sind Prognosen der Verkehrsunternehmen. Alle Angaben ohne Gewähr, im Zweifel gilt die Auskunft auf [mvv-muenchen.de](https://www.mvv-muenchen.de/).
 
 ## DB-Vergleich einrichten (optional)
 
 Der Vergleich gleicht die S-Bahn-Abschnitte mit der DB-Schnittstelle **OpenBoards** (DB InfraGO) ab. DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. OpenBoards liefert nur Bahnverkehr, Busse werden nicht verglichen. Die Haltestellen werden über ihre DHID (z. B. `de:09174:6800` für Dachau Bf) aus der MVG-Antwort abgefragt.
 
-1. Im [DB API Marketplace](https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards) anmelden, eine Anwendung anlegen und OpenBoards mit dem Plan **Free** abonnieren. Man erhält Client-ID und Client-Secret.
-2. **Variante A:** Client-ID und Client-Secret in den Einstellungen unter „DB-Vergleich“ eintragen und „DB-Zeiten der S-Bahn abgleichen“ aktivieren. Die DB erlaubt Browser-Anfragen; die Schlüssel liegen dann nur im localStorage des Geräts.
-3. **Variante B:** `db-proxy/worker.js` als Cloudflare Worker anlegen, `DB_CLIENT_ID`, `DB_API_KEY` (Client-Secret) und optional `ALLOW_ORIGIN=https://otrumpf.github.io` als Secrets setzen und die Worker-Adresse unter „Proxy-Adresse“ eintragen. Dann bleiben die Schlüssel ganz aus dem Browser.
+1. Im [DB API Marketplace](https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards) anmelden, eine Anwendung anlegen und OpenBoards mit dem Plan **Free** abonnieren. Du erhältst eine Client-ID und ein Client-Secret.
+2. **Variante A (einfach):** Client-ID und Client-Secret in den Einstellungen unter „DB-Vergleich“ eintragen und „DB-Zeiten der S-Bahn abgleichen“ aktivieren. Die DB erlaubt Browser-Anfragen. Die Schlüssel liegen dann nur im Browser des Geräts.
+3. **Variante B (mit Proxy, nicht getestet):** `db-proxy/worker.js` als Cloudflare Worker anlegen, `DB_CLIENT_ID`, `DB_API_KEY` (Client-Secret) und optional `ALLOW_ORIGIN=https://otrumpf.github.io` als Secrets setzen und die Worker-Adresse unter „Proxy-Adresse“ eintragen. Dann bleiben die Schlüssel ganz aus dem Browser. Diese Variante wurde bisher nicht getestet.
 
 ## Lokal starten
 
-Als `file://` geöffnet blockiert der MVG-Server die Abfrage. Auf dem Mac startet `Schulweg starten.command` (Doppelklick) einen lokalen Server mit Python und öffnet http://localhost:8765/index.html in Safari. Zum Beenden Ctrl+C oder das Terminal schließen.
+Als `file://` geöffnet blockiert der MVG-Server die Abfrage. Auf dem Mac startet `Schulweg starten.command` (Doppelklick) einen lokalen Server mit Python und öffnet http://localhost:8765/index.html in Safari. Zum Beenden Ctrl+C drücken oder das Terminal schließen.
 
 ## Dateien
 
 | Datei | Zweck |
 | --- | --- |
-| `index.html` | die komplette Seite (HTML, CSS, JavaScript in einer Datei) |
-| `index-dev.html` | identische Kopie, Entwicklungsvariante unter `…/MVV-Schulweg/index-dev.html`; Änderungen werden hier zuerst gemacht |
-| `db-proxy/worker.js` | optionaler Cloudflare-Worker-Proxy für OpenBoards |
+| `index.html` | die komplette Seite (HTML, CSS und JavaScript in einer Datei) |
+| `db-proxy/worker.js` | optionaler Cloudflare-Worker-Proxy für OpenBoards (nicht getestet) |
 | `Schulweg starten.command` | lokaler Start auf dem Mac |
 | `icon.svg`, `apple-touch-icon.png` | Symbole für Browser und Home-Bildschirm |
+| `docs/screenshots/` | Bilder für diese Anleitung |
 
 ## Hosting
 
