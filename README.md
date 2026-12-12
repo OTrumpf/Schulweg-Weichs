@@ -36,11 +36,13 @@ Mit **Aktualisieren** lädst du die Daten sofort neu. Sonst aktualisiert sich di
 
 Der Tab **Beste Verbindung** zeigt die empfohlene Fahrt: Abfahrt und Ankunft, Dauer, Umstiege und den Hinweis „Anschluss passt“ oder „Anschluss gefährdet“. Darunter folgt der Umsteigeplan mit Linien, Gleisen und Fußwegen sowie eine Karte mit dem Linienverlauf. Mit **Früher** und **Später** blätterst du zu anderen Fahrten.
 
+Gibt es an einem Umstieg weitere Anschlüsse, steht unter der geplanten Verbindung ein Auswahlfeld. Wählst du dort eine andere Fahrt, passen sich alle folgenden Abschnitte, Zeiten und die Karte an.
+
 Verspätungen erkennst du an der Farbe: Die tatsächliche Zeit steht in Rot, die Planzeit daneben. Ohne Echtzeitmeldung steht „Fahrplan“.
 
 ### 3. Alle Verbindungen vergleichen
 
-Der Tab **Alle Verbindungen** listet jede passende Fahrt mit Umstiegen und Verspätungen. Die empfohlene Fahrt ist grün umrandet.
+Der Tab **Alle Verbindungen** listet jede passende Fahrt mit Umstiegen und Verspätungen. Die empfohlene Fahrt ist grün umrandet. Jede Teilstrecke wird zusätzlich einzeln abgefragt. So stehen auch Fahrten in der Liste und im Zeitplan, die die MVG-Verbindungssuche weglässt, weil eine spätere genauso früh ankommt. Ausgefallene S-Bahnen und Busse stehen als „Fällt aus“ mit durchgestrichener Zeit an ihrer Stelle in der Liste. Ist der [DB-Vergleich](#db-vergleich-einrichten-optional) eingerichtet, zählen auch S-Bahn-Ausfälle, die nur die DB meldet: Die Verbindung gilt als Ausfall und wird nicht mehr empfohlen.
 
 <p align="center">
   <img src="docs/screenshots/alle-verbindungen.png" alt="Liste aller Verbindungen" width="300">
@@ -58,6 +60,8 @@ Der Tab **Zeitplan** stellt dieselben Fahrten als Zeitstrahl dar. So erkennst du
 
 - **Beste Verbindung mit Alternativen:** Die Seite wählt die passende Fahrt automatisch aus und zeigt die übrigen daneben.
 - **Echtzeit:** Abfahrts- und Ankunftszeiten mit Verspätung. Ohne Echtzeitmeldung steht „Fahrplan“.
+- **Anschlusswahl:** weitere und spätere Anschlüsse je Umstieg als Auswahlfeld.
+- **Ausfälle:** entfallene Fahrten aus den Abfahrtstafeln der Einstiegshalte.
 - **Umstiegsprüfung:** Die Seite warnt, wenn ein Anschluss knapp ist oder verpasst würde.
 - **Umsteigeplan:** Bus- und Bahnlinien mit Richtungspfeilen und Gleisen, Fußwege mit Entfernung.
 - **Karte:** OpenStreetMap mit Linienverlauf, Fußweg und Umstiegspunkten. Die Daten erscheinen beim Antippen, der eigene Standort (GPS) lässt sich einblenden.
