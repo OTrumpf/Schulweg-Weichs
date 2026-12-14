@@ -72,6 +72,7 @@ Der Tab **Zeitplan** stellt dieselben Fahrten als Zeitstrahl dar. So erkennst du
 - **Abgefahren/angekommen (S-Bahn):** Mit eingerichtetem DB-Vergleich steht bei S-Bahnen „abgefahren“ bzw. „angekommen“ mit der tatsächlichen Zeit, sobald die DB das meldet. Der Fortschrittspunkt nutzt dann diese Zeiten statt der Prognose.
 - **Schulweg, Arbeitsweg oder Pendeln:** Die Art des Wegs bestimmt die Beschriftung der Buttons („Zur Schule“/„Nach Hause“, „Zur Arbeit“/„Nach Hause“ oder „Hin“/„Zurück“).
 - **Karte:** OpenStreetMap mit Linienverlauf, Fußweg und Umstiegspunkten. Die Daten erscheinen beim Antippen, der eigene Standort (GPS) lässt sich einblenden.
+- **Wetter (nur beste Verbindung):** An jeder Einstiegsstation steht das Wetter zur Abfahrtszeit, am Ziel zur Ankunftszeit, z. B. „🌧️ 3° · 70 %“ (Symbol, Temperatur, Regenwahrscheinlichkeit ab 20 %). Am Rechner zeigt der Mauszeiger darüber die Details (Niederschlag in mm).
 - **Abfahrtsdatum:** Liegt eine Fahrt nicht heute, steht das Datum oben rechts an der Karte (z. B. „Di., 1. Dez.“).
 - **Mehrere Start- und Zielpunkte:** bis zu drei je Seite, Wechsel per Auswahlfeld in der Überschrift.
 - **Hell/Dunkel:** folgt der Systemeinstellung.
@@ -101,6 +102,7 @@ Das Zahnrad oben rechts öffnet die Einstellungen. Sie werden nur auf dem jeweil
 
 - **MVG-Schnittstelle** `https://www.mvg.de/api/bgw-pt/v3` für Verbindungen, Abfahrten und die Haltestellensuche. Sie ist inoffiziell, erlaubt aber Browser-Anfragen (CORS) und ist nur für die private Nutzung gedacht. Die MVV-EFA-Schnittstelle erlaubt keine Browser-Anfragen und wird deshalb nicht verwendet.
 - **Karte:** OpenStreetMap-Kacheln und Leaflet (cdnjs). Der QR-Code wird mit „qrcode-generator“ (MIT) direkt in der Seite erzeugt.
+- **Wetter:** [Open-Meteo](https://open-meteo.com) (ohne Schlüssel, CORS offen, frei für nicht-kommerzielle Nutzung), Vorhersage im 15-Minuten-Raster für die Koordinaten der Stationen. Die Werte werden 30 Minuten zwischengespeichert.
 - **DB OpenBoards** (optional), siehe unten.
 
 Verspätungen sind Prognosen der Verkehrsunternehmen. Alle Angaben ohne Gewähr, im Zweifel gilt die Auskunft auf [mvv-muenchen.de](https://www.mvv-muenchen.de/).
