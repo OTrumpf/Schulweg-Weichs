@@ -65,6 +65,8 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .chip.PEDESTRIAN{background:transparent;color:var(--muted);border:1px dashed var(--walk);font-weight:600;font-size:.85rem}
 .delay{font-weight:700;font-size:.85em}
 .delay.ok{color:var(--ok)} .delay.late{color:var(--warn)} .delay.bad{color:var(--bad)} .delay.none{color:var(--muted);font-weight:500}
+.delay.done{color:var(--fg);font-weight:600;white-space:nowrap}
+.delay.done::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--ok);margin-right:.35em;vertical-align:.05em}
 .plan{color:var(--muted);text-decoration:line-through;font-weight:500;font-size:.8em;margin-left:3px}
 .pill{display:inline-block;font:700 .72rem var(--f-body);letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
@@ -90,7 +92,8 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .meta .ddate{font-weight:700;color:var(--fg);white-space:nowrap;margin-bottom:2px}
 .card .row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .legs{border-top:1px solid var(--line);padding:6px 14px 12px;display:flex;flex-direction:column}
-.leg{display:grid;grid-template-columns:76px 14px 1fr;gap:0 10px;min-width:0}
+.legs{--tmw:44px;--lg:8px}
+.leg{display:grid;grid-template-columns:var(--tmw) 14px minmax(0,1fr);gap:0 var(--lg);min-width:0}
 .leg .tm{font:600 .95rem var(--f-display);text-align:right;padding-top:6px;white-space:nowrap}
 .leg .rail{position:relative}
 .leg .rail::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--c,var(--walk))}
@@ -98,7 +101,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .leg .txt{padding:6px 0;min-width:0}
 .leg .stn{font-weight:600}
 .leg .dir{font-size:.85rem;color:var(--muted)}
-.xfer{margin:4px 0 4px 86px;font-size:.85rem}
+.xfer{margin:4px 0 4px calc(var(--tmw) + var(--lg));font-size:.85rem}
 .xplan{margin:6px 0 0}
 .xplan{margin:0}
 .xplan>summary{list-style:none;cursor:pointer;display:inline-block;padding:2px 0}
@@ -111,7 +114,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .xsteps{margin:6px 0 0;padding:0;list-style:none;font-size:.85rem;display:flex;flex-direction:column;gap:3px}
 .xsteps .sub{font-size:.8rem}
 .note{font-size:.82rem;color:var(--warn);margin-top:2px}
-.alt{margin:0 0 6px 100px;display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
+.alt{margin:0 0 6px calc(var(--tmw) + 14px + 2 * var(--lg));display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
 .alt select{font:500 .9rem var(--f-body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%;min-width:0}
 .alt select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .alt.picked select{border-color:var(--accent)}
@@ -147,7 +150,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .t-plan{font-weight:500;font-size:.8em;margin-left:4px;white-space:nowrap}
 .tm .t-plan{display:block;margin-left:0;font-size:.82em;line-height:1.1}
 .dbt{display:inline-block;font:600 .72rem var(--f-body);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:1px}
-.tm .dbt{display:block;margin:2px 0 0 auto;width:max-content}
+.tm .dbt{display:block;margin:2px 0 0 auto;width:min-content;white-space:normal;text-align:center;line-height:1.2;padding:1px 3px}
 /* Einstellungen */
 .dirrow{display:flex;gap:8px;align-items:stretch}
 .dirrow .seg{flex:1}
@@ -230,8 +233,21 @@ h1#title .tsel option{font:500 1rem var(--f-body);color:#000}
 .hero .nav{display:flex;gap:6px}
 .hero .nav button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 .85rem var(--f-body);padding:6px 12px;border-radius:8px;cursor:pointer}
 .hero .nav button:disabled{opacity:.4;cursor:default}
-footer{color:var(--muted);font-size:.78rem;line-height:1.5}
-footer a{color:inherit}
+.settings .about{font-size:.85rem;line-height:1.55;color:var(--muted);text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
+.settings .about a{color:inherit}
+/* Umsteigeplan: Symbol als Aufzählungszeichen, Text eingerückt im Blocksatz */
+.xsteps{gap:5px}
+.xsteps li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 8px;align-items:start}
+.xsteps .xi{width:18px;height:18px;margin-top:1px;fill:currentColor;color:var(--muted)}
+.xsteps .xt{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
+.xsteps li.ok .xi{color:var(--ok)} .xsteps li.warn .xi{color:var(--warn)} .xsteps li.bad .xi{color:var(--bad)}
+/* Fortschritt auf dem Linienbalken: verstrichener Teil blass, Zeiger an der aktuellen Position */
+.leg .rail .done{position:absolute;left:3px;top:0;width:8px;height:calc(var(--p,0) * 100%);background:color-mix(in srgb,var(--surface) 62%,transparent);transition:height 5s linear;pointer-events:none}
+.leg .rail .pt{display:none;position:absolute;left:7px;top:calc(var(--p,0) * 100%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--c,var(--walk));border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--c,var(--walk));transition:top 5s linear;z-index:1;pointer-events:none}
+.leg .rail.run .pt{display:block}
+.leg .rail.run .pt::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--c,var(--walk));animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.45);opacity:.9}to{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.leg .rail .pt,.leg .rail .done{transition:none}.leg .rail.run .pt::after{display:none}}
 </style>
 </head>
 <body>
@@ -246,8 +262,8 @@ footer a{color:inherit}
   <div class="controls">
     <div class="dirrow">
       <div class="seg" role="group" aria-label="Richtung">
-        <button id="dir-hin" type="button" data-dir="hin">Zur Schule</button>
-        <button id="dir-rueck" type="button" data-dir="rueck">Nach Hause</button>
+        <button id="dir-hin" type="button" data-dir="hin" data-term="hin">Zur Schule</button>
+        <button id="dir-rueck" type="button" data-dir="rueck" data-term="rueck">Nach Hause</button>
       </div>
       <button class="gear" id="openSettings" type="button" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
@@ -294,13 +310,22 @@ footer a{color:inherit}
     <form method="dialog" id="settingsForm">
       <h3 id="settingsTitle">Einstellungen</h3>
       <div class="stabs" role="tablist" aria-label="Einstellungen">
-        <button type="button" role="tab" id="stab-route" data-stab="route" aria-selected="true">Schulweg</button>
+        <button type="button" role="tab" id="stab-route" data-stab="route" aria-selected="true" data-term="name">Schulweg</button>
         <button type="button" role="tab" id="stab-times" data-stab="times" aria-selected="false">Zeiten</button>
         <button type="button" role="tab" id="stab-db" data-stab="db" aria-selected="false">DB-Vergleich</button>
-        <button type="button" role="tab" id="stab-qr" data-stab="qr" aria-selected="false" aria-label="QR-Code" title="QR-Code" style="flex:0 0 44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h4v2h-4v-2zm-4 4h2v4h-2v-4zm4 0h4v2h-2v2h-2v-4zm-2 2h2v2h-2v-2z"/></svg></button>
+        <button type="button" role="tab" id="stab-qr" data-stab="qr" aria-selected="false" aria-label="QR-Code" title="QR-Code" style="flex:0 0 40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h4v2h-4v-2zm-4 4h2v4h-2v-4zm4 0h4v2h-2v2h-2v-4zm-2 2h2v2h-2v-2z"/></svg></button>
+        <button type="button" role="tab" id="stab-info" data-stab="info" aria-selected="false" aria-label="Info" title="Info" style="flex:0 0 40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-4px"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
       </div>
 
       <div class="spanel" id="sp-route" role="tabpanel" aria-labelledby="stab-route">
+        <fieldset>
+          <legend>Art des Wegs</legend>
+          <div class="seg" role="group" aria-label="Art des Wegs" id="setMode">
+            <button type="button" data-mode="schule">Schulweg</button>
+            <button type="button" data-mode="arbeit">Arbeitsweg</button>
+            <button type="button" data-mode="pendeln">Pendeln</button>
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Start (bis zu 3)</legend>
           <div class="stoplist" id="listStart"></div>
@@ -311,22 +336,22 @@ footer a{color:inherit}
           <div class="stoplist" id="listEnd"></div>
           <button type="button" class="addstop" id="addEnd">+ weiteres Ziel</button>
         </fieldset>
-        <div class="hint">„Zur Schule“ fährt vom Start zum Ziel, „Nach Hause“ zurück. Bei mehreren Punkten wechselst du über das Auswahlfeld in der Überschrift. Es werden nur Haltestellen aus der MVV-Fahrplanauskunft angeboten.</div>
+        <div class="hint">„<span data-term="hin">Zur Schule</span>“ fährt vom Start zum Ziel, „<span data-term="rueck">Nach Hause</span>“ zurück. Bei mehreren Punkten wechselst du über das Auswahlfeld in der Überschrift. Es werden nur Haltestellen aus der MVV-Fahrplanauskunft angeboten.</div>
       </div>
 
       <div class="spanel" id="sp-times" role="tabpanel" aria-labelledby="stab-times" hidden>
         <fieldset>
-          <legend>Unterricht</legend>
-          <label>Schulbeginn<input type="time" id="setSchoolStart" required></label>
-          <label>Schulende<input type="time" id="setSchoolEnd" required></label>
+          <legend data-term="period">Unterricht</legend>
+          <label><span data-term="begin">Schulbeginn</span><input type="time" id="setSchoolStart" required></label>
+          <label><span data-term="end">Schulende</span><input type="time" id="setSchoolEnd" required></label>
         </fieldset>
         <fieldset>
           <legend>Angezeigte Verbindungen</legend>
-          <label>Zur Schule: Verbindungen ab
-            <span class="inrow"><input type="number" id="setStart" min="20" max="240" step="5" inputmode="numeric" required> <span>min vor Schulbeginn</span></span>
+          <label><span><span data-term="hin">Zur Schule</span>: Verbindungen ab</span>
+            <span class="inrow"><input type="number" id="setStart" min="20" max="240" step="5" inputmode="numeric" required> <span>min vor <span data-term="begin">Schulbeginn</span></span></span>
           </label>
-          <label>Nach Hause: Verbindungen ab
-            <span class="inrow"><input type="number" id="setEnd" min="0" max="120" step="5" inputmode="numeric" required> <span>min vor Schulende</span></span>
+          <label><span><span data-term="rueck">Nach Hause</span>: Verbindungen ab</span>
+            <span class="inrow"><input type="number" id="setEnd" min="0" max="120" step="5" inputmode="numeric" required> <span>min vor <span data-term="end">Schulende</span></span></span>
           </label>
           <div class="hint" id="setPreview"></div>
         </fieldset>
@@ -352,6 +377,14 @@ footer a{color:inherit}
         </fieldset>
       </div>
 
+      <div class="spanel" id="sp-info" role="tabpanel" aria-labelledby="stab-info" hidden>
+        <fieldset>
+          <legend>Über diese App</legend>
+          <p class="about" style="margin:0">Daten: MVG/MVV-Fahrplanauskunft (<span style="white-space:nowrap;hyphens:none">www.mvg.de</span>, inoffizielle Schnittstelle, nur für private Nutzung), optional abgeglichen mit der DB-Schnittstelle „OpenBoards“. Verspätungen sind Prognosen der Verkehrsunternehmen; ohne Echtzeitmeldung wird „Fahrplan“ angezeigt. Die Seite aktualisiert sich jede Minute, solange sie offen ist. Angaben ohne Gewähr, im Zweifel <a href="https://www.mvv-muenchen.de/" target="_blank" rel="noopener">mvv-muenchen.de</a> prüfen.</p>
+          <p class="about" style="margin:0" id="pageVersion"></p>
+        </fieldset>
+      </div>
+
       <div class="hint" id="setError" role="alert" style="color:var(--bad)"></div>
       <div class="btns">
         <button type="button" id="setReset">Vorgaben</button>
@@ -361,10 +394,6 @@ footer a{color:inherit}
     </form>
   </dialog>
 
-  <footer>
-    Daten: MVG/MVV-Fahrplanauskunft (www.mvg.de, inoffizielle Schnittstelle, nur für private Nutzung), optional abgeglichen mit der DB-Schnittstelle „OpenBoards“. Verspätungen sind Prognosen der Verkehrsunternehmen; ohne Echtzeitmeldung wird „Fahrplan“ angezeigt. Die Seite aktualisiert sich jede Minute, solange sie offen ist. Angaben ohne Gewähr, im Zweifel <a href="https://www.mvv-muenchen.de/" target="_blank" rel="noopener">mvv-muenchen.de</a> prüfen.
-    <span id="pageVersion"></span>
-  </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -2002,7 +2031,19 @@ const DB_API = "https://apis.deutschebahn.com/db-api-marketplace/apis/open-board
 // Eigener Schlüssel für die Dev-Version; beim ersten Start werden die Werte der normalen Seite übernommen
 const SETTINGS_KEY = "schulweg-settings-dev";
 const SETTINGS_KEY_PROD = "schulweg-settings";
-const DEFAULTS = {startLead: 110, endLead: 15, schoolStart: "07:55", schoolEnd: "12:45", dbOn: false, dbProxy: "", dbId: "", dbKey: ""};
+const DEFAULTS = {mode: "schule", startLead: 110, endLead: 15, schoolStart: "07:55", schoolEnd: "12:45", dbOn: false, dbProxy: "", dbId: "", dbKey: ""};
+// Art des Wegs: bestimmt die Begriffe auf Buttons, in Überschriften und in den Einstellungen
+const MODES = {
+  schule: {name: "Schulweg", hin: "Zur Schule", rueck: "Nach Hause", begin: "Schulbeginn", end: "Schulende", period: "Unterricht"},
+  arbeit: {name: "Arbeitsweg", hin: "Zur Arbeit", rueck: "Nach Hause", begin: "Arbeitsbeginn", end: "Arbeitsende", period: "Arbeitszeit"},
+  pendeln: {name: "Pendeln", hin: "Hin", rueck: "Zurück", begin: "Beginn", end: "Ende", period: "Zeiten"}
+};
+const termsOf = m => MODES[m] || MODES.schule;
+const T = () => termsOf(SET.mode);
+function applyTerms(root, mode){
+  const t = termsOf(mode);
+  root.querySelectorAll("[data-term]").forEach(el => { if (t[el.dataset.term]) el.textContent = t[el.dataset.term]; });
+}
 const parseHM = (v, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "")); return m && +m[1] < 24 && +m[2] < 60 ? {h: +m[1], m: +m[2]} : d; };
 const timeStr = t => `${String(t.h).padStart(2, "0")}:${String(t.m).padStart(2, "0")}`;
 const MAX_STOPS = 3;
@@ -2017,6 +2058,7 @@ function loadSettings(){
   let o = {};
   try { o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(SETTINGS_KEY_PROD) || "{}") || {}; } catch(e){ o = {}; }
   return {
+    mode: MODES[o.mode] ? o.mode : DEFAULTS.mode,
     startLead: clampInt(o.startLead, 20, 240, DEFAULTS.startLead),
     endLead: clampInt(o.endLead, 0, 120, DEFAULTS.endLead),
     schoolStart: timeStr(parseHM(o.schoolStart, parseHM(DEFAULTS.schoolStart))),
@@ -2054,8 +2096,11 @@ function updateTitle(hin){
   $("title").innerHTML = hin ? `${titlePart("start")}<span aria-hidden="true">→</span>${titlePart("end")}` : `${titlePart("end")}<span aria-hidden="true">→</span>${titlePart("start")}`;
 }
 function updateLabels(){
-  $("when-start").textContent = "Schulbeginn " + `${SCHOOL_START.h}:${String(SCHOOL_START.m).padStart(2, "0")}`;
-  $("when-end").textContent = "Schulende " + `${SCHOOL_END.h}:${String(SCHOOL_END.m).padStart(2, "0")}`;
+  const t = T();
+  applyTerms(document, SET.mode);
+  document.title = "MVV-" + t.name;
+  $("when-start").textContent = t.begin + " " + `${SCHOOL_START.h}:${String(SCHOOL_START.m).padStart(2, "0")}`;
+  $("when-end").textContent = t.end + " " + `${SCHOOL_END.h}:${String(SCHOOL_END.m).padStart(2, "0")}`;
   if (state.dir) updateTitle();
 }
 const TYPES = "SBAHN,REGIONAL_BUS,BUS,BAHN,UBAHN,TRAM,RUFTAXI";
@@ -2418,7 +2463,8 @@ function dbMatch(idx, l, kind){
   const d = cands[0];
   if (!d) return null;
   const real = new Date(d.time || d.timeSchedule);
-  return {plan: when, real: isNaN(real) ? when : real, cancelled: dbCancelled(d)};
+  // timeType REAL: Abfahrt bzw. Ankunft ist tatsächlich erfolgt (PREVIEW = Prognose, SCHEDULE = nur Fahrplan)
+  return {plan: when, real: isNaN(real) ? when : real, cancelled: dbCancelled(d), done: d.timeType === "REAL" && !isNaN(real)};
 }
 async function dbCompare(conns){
   DB.status = "load"; okStatus();
@@ -2455,6 +2501,9 @@ const dbFor = (l, kind) => dbConf() ? DB.res.get(dbLegKey(l, kind)) : null;
 // Abschnitt fällt aus: laut MVV oder (S-Bahn) laut DB bei Abfahrt oder Ankunft
 const legCancelled = l => l.cancelled || (l.type === "SBAHN" && !!((dbFor(l, "dp") || {}).cancelled || (dbFor(l, "ar") || {}).cancelled));
 const dbCancelled = d => !!(d.cancelled || (d.journeyInfo && d.journeyInfo.journeyCancelled) || /CANCEL/i.test(d.timeType || ""));
+// Laut DB gemeldete Abfahrt/Ankunft (nur S-Bahn mit DB-Vergleich); null, wenn nicht gemeldet
+const dbDone = (l, kind) => { if (l.type !== "SBAHN") return null; const e = dbFor(l, kind); return e && e.done && !e.cancelled ? e.real : null; };
+const doneHtml = (l, kind) => { const t = dbDone(l, kind); return t ? `<span class="delay done" title="Von der DB gemeldet">${kind === "dp" ? "abgefahren" : "angekommen"} ${fmt(t)}</span>` : ""; };
 const connDbDiffers = c => c.vehicles.some(l => l.type === "SBAHN" && (dbDiffers(dbFor(l, "dp"), l.depReal, l.cancelled) || dbDiffers(dbFor(l, "ar"), l.arrReal, l.cancelled)));
 
 // ---------- Spätere Anschlüsse ----------
@@ -2770,7 +2819,7 @@ function connStatus(c, ctx){
   if (ctx.mode === "start" && c.arrReal > ctx.deadline) return {cls:"bad", txt:"zu spät"};
   if (ctx.mode === "start" && c.arrReal > ctx.latest) return {cls:"warn", txt:"sehr knapp"};
   if (c.tight) return {cls:"warn", txt:"Umstieg knapp"};
-  if (ctx.mode !== "start" && c.depReal < ctx.now) return {cls:"info", txt:"abgefahren"};
+  if ((ctx.mode !== "start" && c.depReal < ctx.now) || dbDone(c.firstVehicle, "dp")) return {cls:"info", txt:"abgefahren"};
   if (!c.anyRt) return {cls:"info", txt:"Fahrplan"};
   return {cls:"ok", txt:"Anschluss passt"};
 }
@@ -2969,8 +3018,8 @@ function render(viewChanged){
   updateTitle(hin);
   const ctx = state.ctx;
   let sub = "Live aus dem MVV";
-  if (ctx.mode === "start") sub = `${fmtDay(ctx.day)}: Ankunft bis ${fmt(ctx.latest)} (Schulbeginn ${fmt(ctx.deadline)})`;
-  if (ctx.mode === "end") sub = `${fmtDay(ctx.day)}: Abfahrt ab ${fmt(ctx.earliest)} (Schulende ${fmt(ctx.end)})`;
+  if (ctx.mode === "start") sub = `${fmtDay(ctx.day)}: Ankunft bis ${fmt(ctx.latest)} (${T().begin} ${fmt(ctx.deadline)})`;
+  if (ctx.mode === "end") sub = `${fmtDay(ctx.day)}: Abfahrt ab ${fmt(ctx.earliest)} (${T().end} ${fmt(ctx.end)})`;
   $("subtitle").textContent = sub;
   syncButtons();
 
@@ -3005,15 +3054,44 @@ function xplanHtml(c, t, ti, role, baseSig){
   const xkey = `${role}x${ti}:${baseSig}`;
   const open = OPEN_X.has(xkey) ? " open" : "";
   const steps = [
-    `<li>🚏 <b>Aussteigen</b> ${esc(prev.to)}${prev.toPlatform ? ` · Gl./Steig ${esc(prev.toPlatform)}` : ""} · an ${fmt(prev.arrReal)} (${esc(prev.line)})</li>`,
-    t.walk ? `<li>🚶 <b>Fußweg</b> ${t.walk} min${meters ? ` (${meters} m)` : ""}${walkLegs.length ? ` nach ${esc(walkLegs[walkLegs.length-1].to)}` : ""}</li>` : `<li>🚶 <b>Kein Fußweg</b> – gleiche Haltestelle</li>`,
-    `<li>🚌 <b>Einsteigen</b> ${esc(next.from)}${next.platform ? ` · Gl./Steig ${esc(next.platform)}${next.platformChanged ? " (geändert)" : ""}` : ""} · ab ${fmt(next.depReal)} (${esc(next.line)})</li>`,
-    `<li class="sub">Puffer ${t.real} min${t.real < 0 ? " – Anschluss wird nicht erreicht" : ""}</li>`
+    xstep("out", `<b>Aussteigen</b> ${esc(prev.to)}${prev.toPlatform ? ` · Gl./Steig ${esc(prev.toPlatform)}` : ""} · an ${fmt(prev.arrReal)} (${esc(prev.line)})`),
+    t.walk ? xstep("walk", `<b>Fußweg</b> ${t.walk} min${meters ? ` (${meters} m)` : ""}${walkLegs.length ? ` nach ${esc(walkLegs[walkLegs.length-1].to)}` : ""}`) : xstep("stay", `<b>Kein Fußweg</b> – gleiche Haltestelle`),
+    xstep("in", `<b>Einsteigen</b> ${esc(next.from)}${next.platform ? ` · Gl./Steig ${esc(next.platform)}${next.platformChanged ? " (geändert)" : ""}` : ""} · ab ${fmt(next.depReal)} (${esc(next.line)})`),
+    xstep("wait", `Puffer ${t.real} min${t.real < 0 ? " – Anschluss wird nicht erreicht" : ""}`, "sub " + t.status)
   ].join("");
   const pill = `<span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}<svg class="caret" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 9.2a1 1 0 0 1 1.4-.1L12 12.6l4-3.5a1 1 0 1 1 1.3 1.5l-4.6 4a1 1 0 0 1-1.3 0l-4.6-4a1 1 0 0 1-.2-1.4z"/></svg></span>`;
   return `<details class="xplan" data-xkey="${esc(xkey)}"${open}><summary aria-label="Umsteigeplan ein- oder ausblenden">${pill}</summary>
     <ul class="xsteps">${steps}</ul>
     <div class="mapbox"><div class="map" data-key="${esc(key)}" data-x="${ti}" role="img" aria-label="Karte des Umstiegs"></div></div></details>`;
+}
+// Einfarbige Symbole (Material Icons, Apache 2.0) als Aufzählungszeichen im Umsteigeplan
+const XICONS = {
+  out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z",
+  walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
+  stay: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
+  in: "M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z",
+  wait: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
+};
+const xstep = (k, html, cls) => `<li${cls ? ` class="${cls}"` : ""}><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="${XICONS[k]}"/></svg><span class="xt">${html}</span></li>`;
+// Fortschritt einer Fahrt: 0 = noch nicht abgefahren, 1 = angekommen
+const railP = (d, a, now) => a > d ? Math.min(1, Math.max(0, (now - d) / (a - d))) : (now >= a ? 1 : 0);
+// Gemeldete Abfahrt: Punkt mindestens am Anfang; gemeldete Ankunft: Fahrt vollständig
+const railFix = (p, s, e) => e ? 1 : s ? Math.min(Math.max(p, .02), .98) : p;
+function railHtml(l){
+  if (legCancelled(l)) return `<div class="rail"></div>`;
+  const ds = dbDone(l, "dp"), as = dbDone(l, "ar");
+  const d = +(ds || l.depReal), a = Math.max(+(as || l.arrReal), d), s = ds ? 1 : 0, e = as ? 1 : 0;
+  const p = railFix(railP(d, a, Date.now()), s, e);
+  return `<div class="rail${p > 0 && p < 1 ? " run" : ""}" data-d="${d}" data-a="${a}" data-s="${s}" data-e="${e}" style="--p:${p.toFixed(4)}"><b class="done"></b><i class="pt"></i></div>`;
+}
+// Zeiger alle 5 s weiterschieben (CSS-Übergang sorgt für eine gleichmäßige Bewegung)
+function tickRails(){
+  const now = Date.now();
+  document.querySelectorAll(".rail[data-d]").forEach(r => {
+    const p = railFix(railP(+r.dataset.d, +r.dataset.a, now), r.dataset.s === "1", r.dataset.e === "1");
+    r.style.setProperty("--p", p.toFixed(4));
+    r.classList.toggle("run", p > 0 && p < 1);
+  });
 }
 const OPEN_X = new Set();
 function legsHtml(v, role){
@@ -3025,11 +3103,11 @@ function legsHtml(v, role){
     const body = walk
       ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
       : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir plat">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
-         <div class="chips">${chip(l)}<span class="dir">Richtung ${esc(l.dest)}</span> ${delayHtml(l.depPlan, l.depDelay, l.rt, legCancelled(l))}</div>
-         <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}${dbHtml(dbFor(l, "ar"), l.arrReal, l.cancelled)}</div>
+         <div class="chips">${chip(l)}<span class="dir">Richtung ${esc(l.dest)}</span> ${doneHtml(l, "dp") || delayHtml(l.depPlan, l.depDelay, l.rt, legCancelled(l))}</div>
+         <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}${dbHtml(dbFor(l, "ar"), l.arrReal, l.cancelled)} ${doneHtml(l, "ar")}</div>
          ${l.msgs.map(m => `<div class="note">⚠︎ ${esc(m)}</div>`).join("")}`;
     return `${xfer}<div class="leg${walk ? " walk" : ""}" style="--c:${colorVar(l.type)}">
-      <div class="tm">${walk ? "" : timeHtml(l.depPlan, l.depReal, l.depDelay, l.rt) + dbHtml(dbFor(l, "dp"), l.depReal, l.cancelled)}</div><div class="rail"></div><div class="txt">${body}</div></div>${t ? altHtml(v, c.transfers.indexOf(t)) : ""}`;
+      <div class="tm">${walk ? "" : timeHtml(l.depPlan, l.depReal, l.depDelay, l.rt) + dbHtml(dbFor(l, "dp"), l.depReal, l.cancelled)}</div>${railHtml(l)}<div class="txt">${body}</div></div>${t ? altHtml(v, c.transfers.indexOf(t)) : ""}`;
   }).join("");
 }
 function headHtml(c, ctx, isBest){
@@ -3043,7 +3121,9 @@ function renderHero(v, ctx, nav){
   if (!c){ el.innerHTML = `<div class="tag">Beste Verbindung</div><div class="empty">Für diesen Zeitraum wurden keine Verbindungen gefunden.</div>`; return; }
   const mins = diffMin(c.depReal, new Date());
   let cd = "";
-  if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
+  const gone = dbDone(c.firstVehicle, "dp");
+  if (gone) cd = ` · abgefahren ${fmt(gone)}`;
+  else if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
   const navHtml = `<div class="nav"><button type="button" data-nav="-1"${nav && nav.prev ? "" : " disabled"}>◀ Früher</button><button type="button" data-nav="1"${nav && nav.next ? "" : " disabled"}>Später ▶</button></div>`;
   el.innerHTML = `<div class="tagrow"><div class="tag">${c.custom ? "Eigene Auswahl" : "Beste Verbindung"}${cd}</div>${navHtml}</div>
     <div class="card-head">${headHtml(c, ctx, false)}</div>
@@ -3061,8 +3141,8 @@ function renderGantt(conns, best, ctx, viewChanged){
   let tMin = Math.min(...conns.map(c => Math.min(c.depPlan, c.depReal)));
   let tMax = Math.max(...conns.map(c => Math.max(c.arrPlan, c.arrReal)));
   const marks = [];
-  if (ctx.mode === "start"){ marks.push({t: ctx.deadline, label: "Schulbeginn", cls:"bad"}); tMax = Math.max(tMax, +ctx.deadline); }
-  if (ctx.mode === "end"){ marks.push({t: ctx.end, label: "Schulende", cls:"ok"}); tMin = Math.min(tMin, +ctx.end); }
+  if (ctx.mode === "start"){ marks.push({t: ctx.deadline, label: T().begin, cls:"bad"}); tMax = Math.max(tMax, +ctx.deadline); }
+  if (ctx.mode === "end"){ marks.push({t: ctx.end, label: T().end, cls:"ok"}); tMin = Math.min(tMin, +ctx.end); }
   const now = new Date();
   if (now > tMin - 600000 && now < tMax) { marks.push({t: now, label: "jetzt", cls:"now"}); tMin = Math.min(tMin, +now); }
   tMin = Math.floor(tMin / 600000) * 600000 - 300000; tMax = Math.ceil(tMax / 600000) * 600000 + 300000;
@@ -3313,14 +3393,27 @@ function renderQr(){
 }
 function showSettingsTab(t){
   document.querySelectorAll("[data-stab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.stab === t)));
-  for (const k of ["route", "times", "db", "qr"]) $("sp-" + k).hidden = k !== t;
-  $("setReset").hidden = t === "qr";
+  for (const k of ["route", "times", "db", "qr", "info"]) $("sp-" + k).hidden = k !== t;
+  $("setReset").hidden = t === "qr" || t === "info";
   if (t === "qr") renderQr();
 }
 document.querySelectorAll("[data-stab]").forEach(b => b.addEventListener("click", () => showSettingsTab(b.dataset.stab)));
 const activeSettingsTab = () => (document.querySelector("[data-stab][aria-selected=true]") || {dataset: {stab: "route"}}).dataset.stab;
 
+let draftMode = "schule";
+function setDraftMode(m){
+  draftMode = MODES[m] ? m : DEFAULTS.mode;
+  document.querySelectorAll("#setMode [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === draftMode)));
+  applyTerms(dlg, draftMode);
+}
+$("setMode").addEventListener("click", e => {
+  const b = e.target.closest("[data-mode]");
+  if (!b) return;
+  setDraftMode(b.dataset.mode);
+  previewSettings();
+});
 function fillSettings(v){
+  setDraftMode(v.mode);
   draftStops = {start: [...v.startStops], end: [...v.endStops]};
   renderStopList("start"); renderStopList("end");
   $("setSchoolStart").value = v.schoolStart; $("setSchoolEnd").value = v.schoolEnd;
@@ -3331,6 +3424,7 @@ function fillSettings(v){
 }
 function readSettings(){
   return {
+    mode: draftMode,
     startStops: draftStops.start.filter(Boolean), endStops: draftStops.end.filter(Boolean),
     schoolStart: $("setSchoolStart").value, schoolEnd: $("setSchoolEnd").value,
     startLead: clampInt($("setStart").value, 20, 240, DEFAULTS.startLead),
@@ -3349,7 +3443,8 @@ function dbErrText(e){
 function previewSettings(){
   const v = readSettings();
   const st = parseHM(v.schoolStart, SCHOOL_START), en = parseHM(v.schoolEnd, SCHOOL_END);
-  $("setPreview").textContent = `Zur Schule: Abfahrten ab ${minus(st.h, st.m, v.startLead)} Uhr · Nach Hause: Abfahrten ab ${minus(en.h, en.m, v.endLead)} Uhr`;
+  const t = termsOf(v.mode);
+  $("setPreview").textContent = `${t.hin}: Abfahrten ab ${minus(st.h, st.m, v.startLead)} Uhr · ${t.rueck}: Abfahrten ab ${minus(en.h, en.m, v.endLead)} Uhr`;
   const ready = v.dbProxy || (v.dbId && v.dbKey);
   $("setDbState").textContent = !v.dbOn ? "DB-Abgleich ist aus." : ready ? (DB.status === "err" ? dbErrText(DB.lastErr) : "DB-Abgleich ist eingerichtet.") : "Für den Abgleich fehlen Client-ID und API-Key oder eine Proxy-Adresse.";
 }
@@ -3363,14 +3458,14 @@ const closeDlg = () => { if (typeof dlg.close === "function") dlg.close(); else 
 $("setCancel").addEventListener("click", closeDlg);
 $("setReset").addEventListener("click", () => {
   const t = activeSettingsTab(), v = readSettings();
-  if (t === "route") fillSettings({...v, startStops: [DEFAULT_STOPS.start], endStops: [DEFAULT_STOPS.end]});
+  if (t === "route") fillSettings({...v, mode: DEFAULTS.mode, startStops: [DEFAULT_STOPS.start], endStops: [DEFAULT_STOPS.end]});
   else if (t === "times") fillSettings({...v, schoolStart: DEFAULTS.schoolStart, schoolEnd: DEFAULTS.schoolEnd, startLead: DEFAULTS.startLead, endLead: DEFAULTS.endLead});
   else fillSettings({...v, dbOn: false, dbProxy: "", dbId: "", dbKey: ""});
 });
 $("settingsForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = readSettings(), err = $("setError");
-  if (!parseHM(v.schoolStart) || !parseHM(v.schoolEnd)){ err.textContent = "Bitte Schulbeginn und Schulende als Uhrzeit angeben."; showSettingsTab("times"); return; }
+  if (!parseHM(v.schoolStart) || !parseHM(v.schoolEnd)){ err.textContent = `Bitte ${termsOf(v.mode).begin} und ${termsOf(v.mode).end} als Uhrzeit angeben.`; showSettingsTab("times"); return; }
   const dedupe = l => l.filter((x, i) => l.findIndex(y => y.id === x.id) === i);
   v.startStops = dedupe(v.startStops); v.endStops = dedupe(v.endStops);
   if (!v.startStops.length || !v.endStops.length){ err.textContent = "Bitte mindestens einen Start und ein Ziel wählen."; showSettingsTab("route"); return; }
@@ -3436,6 +3531,7 @@ load();
 setInterval(() => { if (!document.hidden && !applyAuto()) load(); }, REFRESH_MS);
 // Countdown jede 20 s neu zeichnen, ohne neu zu laden
 setInterval(() => { if (state.conns.length && !state.loading) render(false); }, 20000);
+setInterval(() => { if (!document.hidden) tickRails(); }, 5000);
 })();
 </script>
 </body>

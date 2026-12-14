@@ -27,7 +27,7 @@ Die Seite läuft in Safari auf iPhone und iPad, aber auch in jedem anderen Brows
 
 Oben legst du fest, wohin es geht und wann du losfahren oder ankommen möchtest:
 
-- **Zur Schule** fährt vom Start zum Ziel, **Nach Hause** in die Gegenrichtung. Die Seite wählt die Richtung beim Öffnen selbst: Mo–Fr bis 10 Uhr „Zur Schule“, danach „Nach Hause“. Am Wochenende gilt „Zur Schule“ nur von 4 bis 10 Uhr.
+- **Zur Schule** fährt vom Start zum Ziel, **Nach Hause** in die Gegenrichtung. Die Beschriftung hängt von der [Art des Wegs](#einstellungen) ab (Schulweg, Arbeitsweg oder Pendeln). Die Seite wählt die Richtung beim Öffnen selbst: Mo–Fr bis 10 Uhr „Zur Schule“, danach „Nach Hause“. Am Wochenende gilt „Zur Schule“ nur von 4 bis 10 Uhr.
 - **Jetzt** zeigt die nächsten Verbindungen ab sofort. **Schulbeginn** und **Schulende** zeigen die Verbindungen für den nächsten Schultag (Vorgaben 7:55 und 12:45 Uhr, einstellbar).
 
 Mit **Aktualisieren** lädst du die Daten sofort neu. Sonst aktualisiert sich die Seite jede Minute, solange sie offen ist.
@@ -39,6 +39,10 @@ Der Tab **Beste Verbindung** zeigt die empfohlene Fahrt: Abfahrt und Ankunft, Da
 Gibt es an einem Umstieg weitere Anschlüsse, steht unter der geplanten Verbindung ein Auswahlfeld. Wählst du dort eine andere Fahrt, passen sich alle folgenden Abschnitte, Zeiten und die Karte an.
 
 Verspätungen erkennst du an der Farbe: Die tatsächliche Zeit steht in Rot, die Planzeit daneben. Ohne Echtzeitmeldung steht „Fahrplan“.
+
+Der farbige senkrechte Balken neben den Abfahrtszeiten zeigt den Fortschritt: Bist du gerade unterwegs, wandert ein Punkt auf dem Balken mit und markiert, wie viel der Fahrzeit schon verstrichen ist. Der zurückgelegte Teil wird blasser dargestellt.
+
+Ein Tipp auf die Umstiegszeit klappt den Umsteigeplan auf: Aussteigen, Fußweg, Einsteigen und Puffer, jeweils mit einem Symbol davor.
 
 ### 3. Alle Verbindungen vergleichen
 
@@ -63,7 +67,10 @@ Der Tab **Zeitplan** stellt dieselben Fahrten als Zeitstrahl dar. So erkennst du
 - **Anschlusswahl:** weitere und spätere Anschlüsse je Umstieg als Auswahlfeld.
 - **Ausfälle:** entfallene Fahrten aus den Abfahrtstafeln der Einstiegshalte.
 - **Umstiegsprüfung:** Die Seite warnt, wenn ein Anschluss knapp ist oder verpasst würde.
-- **Umsteigeplan:** Bus- und Bahnlinien mit Richtungspfeilen und Gleisen, Fußwege mit Entfernung.
+- **Umsteigeplan:** aufklappbar, mit Symbolen für Aussteigen, Fußweg, Einsteigen und Puffer; Bus- und Bahnlinien mit Richtungspfeilen und Gleisen, Fußwege mit Entfernung.
+- **Fortschrittsanzeige:** Ein mitlaufender Punkt auf dem Linienbalken zeigt, wie weit die aktuelle Fahrt schon ist.
+- **Abgefahren/angekommen (S-Bahn):** Mit eingerichtetem DB-Vergleich steht bei S-Bahnen „abgefahren“ bzw. „angekommen“ mit der tatsächlichen Zeit, sobald die DB das meldet. Der Fortschrittspunkt nutzt dann diese Zeiten statt der Prognose.
+- **Schulweg, Arbeitsweg oder Pendeln:** Die Art des Wegs bestimmt die Beschriftung der Buttons („Zur Schule“/„Nach Hause“, „Zur Arbeit“/„Nach Hause“ oder „Hin“/„Zurück“).
 - **Karte:** OpenStreetMap mit Linienverlauf, Fußweg und Umstiegspunkten. Die Daten erscheinen beim Antippen, der eigene Standort (GPS) lässt sich einblenden.
 - **Abfahrtsdatum:** Liegt eine Fahrt nicht heute, steht das Datum oben rechts an der Karte (z. B. „Di., 1. Dez.“).
 - **Mehrere Start- und Zielpunkte:** bis zu drei je Seite, Wechsel per Auswahlfeld in der Überschrift.
@@ -84,10 +91,11 @@ Das Zahnrad oben rechts öffnet die Einstellungen. Sie werden nur auf dem jeweil
   </tr>
 </table>
 
-- **Schulweg:** Hier legst du Start und Ziel fest, jeweils bis zu drei Haltestellen. Gib den Namen ein und wähle die Haltestelle aus der Vorschlagsliste. Es werden nur Haltestellen der MVV-Fahrplanauskunft angeboten. Gibt es mehrere Punkte, wechselst du über das Auswahlfeld in der Überschrift.
-- **Zeiten:** Schulbeginn und Schulende sowie die Vorlaufzeiten. Vorgabe „Zur Schule“: Verbindungen ab 110 Minuten vor Schulbeginn (also ab 6:05 Uhr). „Nach Hause“: ab 15 Minuten vor Schulende (ab 12:30 Uhr).
+- **Schulweg** (bzw. **Arbeitsweg** oder **Pendeln**): Zuerst wählst du die Art des Wegs. Sie erscheint als Name dieses Tabs und im Browser-Titel und bestimmt die Beschriftungen: „Zur Schule“/„Nach Hause“ mit Schulbeginn und Schulende, „Zur Arbeit“/„Nach Hause“ mit Arbeitsbeginn und Arbeitsende, oder „Hin“/„Zurück“ mit Beginn und Ende. Darunter legst du Start und Ziel fest, jeweils bis zu drei Haltestellen. Gib den Namen ein und wähle die Haltestelle aus der Vorschlagsliste. Es werden nur Haltestellen der MVV-Fahrplanauskunft angeboten. Gibt es mehrere Punkte, wechselst du über das Auswahlfeld in der Überschrift.
+- **Zeiten:** Schulbeginn und Schulende (bzw. Arbeitsbeginn/-ende, Beginn/Ende) sowie die Vorlaufzeiten. Vorgabe „Zur Schule“: Verbindungen ab 110 Minuten vor Schulbeginn (also ab 6:05 Uhr). „Nach Hause“: ab 15 Minuten vor Schulende (ab 12:30 Uhr).
 - **DB-Vergleich:** gleicht S-Bahn-Zeiten mit der Deutschen Bahn ab, siehe [DB-Vergleich einrichten](#db-vergleich-einrichten-optional).
 - **QR-Code** (Symbol rechts): zeigt den Link zur Seite als QR-Code, damit du sie schnell auf ein anderes Gerät überträgst.
+- **Info** (Symbol „i“ ganz rechts): Hinweise zu Datenquellen, Aktualisierung und Gewähr sowie der Seitenstand.
 
 ## Datenquellen
 
@@ -99,7 +107,7 @@ Verspätungen sind Prognosen der Verkehrsunternehmen. Alle Angaben ohne Gewähr,
 
 ## DB-Vergleich einrichten (optional)
 
-Der Vergleich gleicht die S-Bahn-Abschnitte mit der DB-Schnittstelle **OpenBoards** (DB InfraGO) ab. DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. OpenBoards liefert nur Bahnverkehr, Busse werden nicht verglichen. Die Haltestellen werden über ihre DHID (z. B. `de:09174:6800` für Dachau Bf) aus der MVG-Antwort abgefragt.
+Der Vergleich gleicht die S-Bahn-Abschnitte mit der DB-Schnittstelle **OpenBoards** (DB InfraGO) ab. DB-Zeiten erscheinen nur, wenn sie von den MVV-Daten abweichen. Meldet die DB eine Abfahrt oder Ankunft als tatsächlich erfolgt (`timeType` = `REAL`), zeigt die Seite „abgefahren“ bzw. „angekommen“ mit der Ist-Zeit; die MVG-Schnittstelle kennt diese Information nicht. OpenBoards liefert nur Bahnverkehr, Busse werden nicht verglichen. Die Haltestellen werden über ihre DHID (z. B. `de:09174:6800` für Dachau Bf) aus der MVG-Antwort abgefragt.
 
 1. Im [DB API Marketplace](https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards) anmelden, eine Anwendung anlegen und OpenBoards mit dem Plan **Free** abonnieren. Du erhältst eine Client-ID und ein Client-Secret.
 2. **Variante A (einfach):** Client-ID und Client-Secret in den Einstellungen unter „DB-Vergleich“ eintragen und „DB-Zeiten der S-Bahn abgleichen“ aktivieren. Die DB erlaubt Browser-Anfragen. Die Schlüssel liegen dann nur im Browser des Geräts.
