@@ -94,7 +94,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .legs{border-top:1px solid var(--line);padding:6px 14px 12px;display:flex;flex-direction:column}
 .legs{--tmw:44px;--lg:8px}
 .leg{display:grid;grid-template-columns:var(--tmw) 14px minmax(0,1fr);gap:0 var(--lg);min-width:0}
-.leg .tm{font:600 .95rem var(--f-display);text-align:right;padding-top:6px;white-space:nowrap}
+.leg .tm{font:600 .95rem var(--f-display);text-align:right;padding-top:6px;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
 .leg .rail{position:relative}
 .leg .rail::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--c,var(--walk))}
 .leg.walk .rail::before{background:repeating-linear-gradient(var(--walk) 0 4px,transparent 4px 8px)}
@@ -111,8 +111,6 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .xplan[open]>summary .caret{transform:rotate(180deg)}
 .xplan>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
 @media (prefers-reduced-motion:reduce){.caret{transition:none}}
-.xsteps{margin:6px 0 0;padding:0;list-style:none;font-size:.85rem;display:flex;flex-direction:column;gap:3px}
-.xsteps .sub{font-size:.8rem}
 .note{font-size:.82rem;color:var(--warn);margin-top:2px}
 .alt{margin:0 0 6px calc(var(--tmw) + 14px + 2 * var(--lg));display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
 .alt select{font:500 .9rem var(--f-body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%;min-width:0}
@@ -150,7 +148,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .t-plan{font-weight:500;font-size:.8em;margin-left:4px;white-space:nowrap}
 .tm .t-plan{display:block;margin-left:0;font-size:.82em;line-height:1.1}
 .dbt{display:inline-block;font:600 .72rem var(--f-body);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:1px}
-.tm .dbt{display:block;margin:2px 0 0 auto;width:min-content;white-space:normal;text-align:center;line-height:1.2;padding:1px 3px}
+.tm .dbt{display:block;margin:2px 0 0;width:min-content;white-space:normal;text-align:center;line-height:1.2;padding:1px 3px}
 /* Einstellungen */
 .dirrow{display:flex;gap:8px;align-items:stretch}
 .dirrow .seg{flex:1}
@@ -235,12 +233,8 @@ h1#title .tsel option{font:500 1rem var(--f-body);color:#000}
 .hero .nav button:disabled{opacity:.4;cursor:default}
 .settings .about{font-size:.85rem;line-height:1.55;color:var(--muted);text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
 .settings .about a{color:inherit}
-/* Umsteigeplan: Symbol als Aufzählungszeichen, Text eingerückt im Blocksatz */
-.xsteps{gap:5px}
-.xsteps li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 8px;align-items:start}
-.xsteps .xi{width:18px;height:18px;margin-top:1px;fill:currentColor;color:var(--muted)}
-.xsteps .xt{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
-.xsteps li.ok .xi{color:var(--ok)} .xsteps li.warn .xi{color:var(--warn)} .xsteps li.bad .xi{color:var(--bad)}
+.wi{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.2em;flex:none}
+.legend .wi,.maplegend .wi{width:15px;height:15px;vertical-align:-3px}
 /* Fortschritt auf dem Linienbalken: verstrichener Teil blass, Zeiger an der aktuellen Position */
 .leg .rail .done{position:absolute;left:3px;top:0;width:8px;height:calc(var(--p,0) * 100%);background:color-mix(in srgb,var(--surface) 62%,transparent);transition:height 5s linear;pointer-events:none}
 .leg .rail .pt{display:none;position:absolute;left:7px;top:calc(var(--p,0) * 100%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--c,var(--walk));border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--c,var(--walk));transition:top 5s linear;z-index:1;pointer-events:none}
@@ -2151,9 +2145,12 @@ function dbHtml(e, mvvReal, mvvCancelled){
   return "";
 }
 const dbDiffers = (e, mvvReal, mvvCancelled) => !!dbHtml(e, mvvReal, mvvCancelled);
+// Fußgänger-Symbol (Material Icons, Apache 2.0) statt „Fuß“/„Fußweg“
+const WALK_PATH = "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7";
+const WALK = `<svg class="wi" viewBox="0 0 24 24" role="img" aria-label="Fußweg"><title>Fußweg</title><path d="${WALK_PATH}"/></svg>`;
 const chip = l => {
   const cls = ["SBAHN","BUS","REGIONAL_BUS","PEDESTRIAN"].includes(l.type) ? l.type : "other";
-  if (l.type === "PEDESTRIAN") return `<span class="chip PEDESTRIAN">Fuß ${l.dur} min</span>`;
+  if (l.type === "PEDESTRIAN") return `<span class="chip PEDESTRIAN">${WALK}${l.dur} min</span>`;
   return `<span class="chip ${cls}">${esc(l.line)}</span>`;
 };
 const colorVar = t => t === "SBAHN" ? "var(--s2)" : (t === "BUS" || t === "REGIONAL_BUS") ? "var(--bus)" : t === "PEDESTRIAN" ? "var(--walk)" : "var(--muted)";
@@ -2266,6 +2263,7 @@ function plan(){
   let ctx = {};
   if (state.when === "now"){
     q.push(routesUrl(from, to, now, false));
+    q.push(routesUrl(from, to, addMin(now, -40), false));   // laufende Fahrten (sonst verschwinden sie nach der Abfahrt)
     q.push(routesUrl(from, to, addMin(now, 35), false));
     q.push(routesUrl(from, to, addMin(now, 75), false));
     ctx = {mode:"now", now};
@@ -2306,7 +2304,10 @@ async function load(){
     const map = new Map();
     ok.forEach(r => (r.value || []).forEach(c => { try { const n = normalize(c); if (!map.has(n.sig)) map.set(n.sig, n); } catch(e){} }));
     let conns = [...map.values()].sort((a,b) => a.depPlan - b.depPlan);
-    if (ctx.mode === "now") conns = conns.filter(c => c.depReal >= addMin(ctx.now, -1)).slice(0, 8);
+    if (ctx.mode === "now"){
+      const fut = conns.filter(c => c.depReal >= addMin(ctx.now, -1)).slice(0, 8);
+      conns = [...conns.filter(c => c.depReal < addMin(ctx.now, -1) && c.arrReal > ctx.now && !c.cancelled), ...fut];
+    }
     if (ctx.mode === "start") conns = conns.filter(c => c.arrPlan <= addMin(ctx.deadline, 15) && c.depPlan >= ctx.first);
     if (ctx.mode === "end") conns = conns.filter(c => c.depPlan >= ctx.earliest).slice(0, 8);
     let board = null;
@@ -2798,7 +2799,8 @@ function goneHtml(x){
 function pickBest(conns, ctx){
   const usable = conns.filter(c => !c.cancelled && !c.risky);
   const main = usable.filter(c => !c.extra);   // ergänzte Fahrten nur empfehlen, wenn sonst nichts geht
-  const pool = main.length ? main : usable.length ? usable : conns;
+  let pool = main.length ? main : usable.length ? usable : conns;
+  if (ctx.mode === "now"){ const fut = pool.filter(c => c.depReal >= addMin(ctx.now, -1)); if (fut.length) pool = fut; }
   if (!pool.length) return null;
   if (ctx.mode === "start"){
     const onTime = pool.filter(c => c.arrReal <= ctx.latest && c.depReal >= ctx.now);
@@ -2819,7 +2821,7 @@ function connStatus(c, ctx){
   if (ctx.mode === "start" && c.arrReal > ctx.deadline) return {cls:"bad", txt:"zu spät"};
   if (ctx.mode === "start" && c.arrReal > ctx.latest) return {cls:"warn", txt:"sehr knapp"};
   if (c.tight) return {cls:"warn", txt:"Umstieg knapp"};
-  if ((ctx.mode !== "start" && c.depReal < ctx.now) || dbDone(c.firstVehicle, "dp")) return {cls:"info", txt:"abgefahren"};
+  if ((ctx.mode !== "start" && c.depReal < ctx.now) || dbDone(c.firstVehicle, "dp")) return {cls:"info", txt: c.arrReal > new Date() ? "unterwegs" : "abgefahren"};
   if (!c.anyRt) return {cls:"info", txt:"Fahrplan"};
   return {cls:"ok", txt:"Anschluss passt"};
 }
@@ -2847,7 +2849,7 @@ function mapHtml(role, c){
   const types = new Set(c.legs.map(l => l.type === "REGIONAL_BUS" ? "BUS" : l.type));
   const leg = MAP_TYPES.filter(([t]) => types.has(t)).map(([, n, v]) => `<span><i style="background:var(${v})"></i>${n}</span>`).join("");
   return `<div class="mapbox"><div class="map" data-key="${role}:${esc(c.sig)}" role="img" aria-label="Karte der Verbindung"></div>
-    <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>Fußweg</span>' : ""}<span><b></b>Umstieg</span><span><s></s>Mein Standort</span></div></div>`;
+    <div class="maplegend">${leg}${types.has("PEDESTRIAN") ? '<span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 4px,transparent 4px 7px)"></i>' + WALK + '</span>' : ""}<span><b></b>Umstieg</span><span><s></s>Mein Standort</span></div></div>`;
 }
 // Punkt in festem Abstand (Meter) entlang einer Linie, vom Anfang oder vom Ende gemessen, samt Fahrtrichtung (Grad, 0 = Norden)
 function pointAlong(pts, meters, fromEnd){
@@ -2897,7 +2899,7 @@ function drawTransfer(c, t, group){
     const pts = (l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean);
     if (pts.length < 2) return;
     pts.forEach(p => bounds.push(p));
-    L.polyline(pts, {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8", lineCap: "round"}).bindTooltip(`Fußweg ${l.dur} min`, {sticky: true}).addTo(group);
+    L.polyline(pts, {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8", lineCap: "round"}).bindTooltip(`${WALK} ${l.dur} min`, {sticky: true}).addTo(group);
   });
   if (!between.length && prev.toLL && next.fromLL && (prev.toLL[0] !== next.fromLL[0] || prev.toLL[1] !== next.fromLL[1])){
     L.polyline([prev.toLL, next.fromLL], {color: legColor("PEDESTRIAN"), weight: 4, dashArray: "2 8"}).addTo(group);
@@ -2915,7 +2917,7 @@ function drawConn(c, group){
     const walk = l.type === "PEDESTRIAN";
     if (!walk) L.polyline(pts, {color: tok("--surface"), weight: 9, opacity: .9}).addTo(group);
     L.polyline(pts, {color: legColor(l.type), weight: walk ? 4 : 6, opacity: 1, dashArray: walk ? "2 8" : null, lineCap: "round"})
-      .bindTooltip(walk ? `Fußweg ${l.dur} min` : `${l.line} Richtung ${l.dest}`, {sticky: true}).addTo(group);
+      .bindTooltip(walk ? `${WALK} ${l.dur} min` : `${l.line} Richtung ${l.dest}`, {sticky: true}).addTo(group);
   });
   const fg = tok("--fg"), bg = tok("--surface"), acc = tok("--accent");
   const first = c.legs[0], last = c.legs[c.legs.length - 1];
@@ -3027,8 +3029,11 @@ function render(viewChanged){
   const best = pickBest(conns, ctx);
   state.autoBest = best;
   let sel = best;
+  const now = new Date(), hero = state.heroSig && conns.find(c => c.sig === state.heroSig);
+  if (!state.pickSig && ctx.mode === "now" && hero && hero !== best && hero.depReal <= now && hero.arrReal > now && !hero.cancelled) state.pickSig = hero.sig;
   if (state.pickSig){ const f = conns.find(c => c.sig === state.pickSig); if (f) sel = f; else state.pickSig = null; }
   const si = sel ? conns.indexOf(sel) : -1;
+  state.heroSig = sel ? sel.sig : null;
   const views = conns.map(effective);
   const selView = sel ? views[si] : null;
   SHOWN.clear();
@@ -3046,33 +3051,14 @@ function render(viewChanged){
 }
 
 function xplanHtml(c, t, ti, role, baseSig){
-  const prev = c.legs[t.afterIdx], next = c.legs[t.toIdx];
-  const walkLegs = c.legs.slice(t.afterIdx + 1, t.toIdx).filter(l => l.type === "PEDESTRIAN");
-  const meters = walkLegs.reduce((a, l) => a + pathMeters((l.poly && l.poly.length > 1) ? l.poly : [l.fromLL, l.toLL].filter(Boolean)), 0);
   const key = `${role}x${ti}:${c.sig}`;
   // Aufgeklappt-Zustand an der Basisverbindung merken, damit er beim Wechsel des Anschlusses erhalten bleibt
   const xkey = `${role}x${ti}:${baseSig}`;
   const open = OPEN_X.has(xkey) ? " open" : "";
-  const steps = [
-    xstep("out", `<b>Aussteigen</b> ${esc(prev.to)}${prev.toPlatform ? ` · Gl./Steig ${esc(prev.toPlatform)}` : ""} · an ${fmt(prev.arrReal)} (${esc(prev.line)})`),
-    t.walk ? xstep("walk", `<b>Fußweg</b> ${t.walk} min${meters ? ` (${meters} m)` : ""}${walkLegs.length ? ` nach ${esc(walkLegs[walkLegs.length-1].to)}` : ""}`) : xstep("stay", `<b>Kein Fußweg</b> – gleiche Haltestelle`),
-    xstep("in", `<b>Einsteigen</b> ${esc(next.from)}${next.platform ? ` · Gl./Steig ${esc(next.platform)}${next.platformChanged ? " (geändert)" : ""}` : ""} · ab ${fmt(next.depReal)} (${esc(next.line)})`),
-    xstep("wait", `Puffer ${t.real} min${t.real < 0 ? " – Anschluss wird nicht erreicht" : ""}`, "sub " + t.status)
-  ].join("");
-  const pill = `<span class="pill ${t.status}">Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${t.walk} min Fußweg · Puffer ${t.real} min` : ""}<svg class="caret" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 9.2a1 1 0 0 1 1.4-.1L12 12.6l4-3.5a1 1 0 1 1 1.3 1.5l-4.6 4a1 1 0 0 1-1.3 0l-4.6-4a1 1 0 0 1-.2-1.4z"/></svg></span>`;
+  const pill = `<span class="pill ${t.status}"><span>Umstiegszeit ${t.total} min${t.total !== t.totalPlan ? ` (geplant ${t.totalPlan})` : ""}${t.walk ? `, davon ${WALK} ${t.walk} min · Puffer ${t.real} min` : ""}</span><svg class="caret" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 9.2a1 1 0 0 1 1.4-.1L12 12.6l4-3.5a1 1 0 1 1 1.3 1.5l-4.6 4a1 1 0 0 1-1.3 0l-4.6-4a1 1 0 0 1-.2-1.4z"/></svg></span>`;
   return `<details class="xplan" data-xkey="${esc(xkey)}"${open}><summary aria-label="Umsteigeplan ein- oder ausblenden">${pill}</summary>
-    <ul class="xsteps">${steps}</ul>
     <div class="mapbox"><div class="map" data-key="${esc(key)}" data-x="${ti}" role="img" aria-label="Karte des Umstiegs"></div></div></details>`;
 }
-// Einfarbige Symbole (Material Icons, Apache 2.0) als Aufzählungszeichen im Umsteigeplan
-const XICONS = {
-  out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z",
-  walk: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7",
-  stay: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
-  in: "M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z",
-  wait: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
-};
-const xstep = (k, html, cls) => `<li${cls ? ` class="${cls}"` : ""}><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="${XICONS[k]}"/></svg><span class="xt">${html}</span></li>`;
 // Fortschritt einer Fahrt: 0 = noch nicht abgefahren, 1 = angekommen
 const railP = (d, a, now) => a > d ? Math.min(1, Math.max(0, (now - d) / (a - d))) : (now >= a ? 1 : 0);
 // Gemeldete Abfahrt: Punkt mindestens am Anfang; gemeldete Ankunft: Fahrt vollständig
@@ -3101,7 +3087,7 @@ function legsHtml(v, role){
     const t = c.transfers.find(x => x.toIdx === i);
     const xfer = t ? `<div class="xfer">${xplanHtml(c, t, c.transfers.indexOf(t), role, v.base.sig)}</div>` : "";
     const body = walk
-      ? `<div class="dir">Fußweg ${l.dur} min nach ${esc(l.to)}</div>`
+      ? `<div class="dir">${WALK} ${l.dur} min nach ${esc(l.to)}</div>`
       : `<div><span class="stn">${esc(l.from)}</span>${l.platform ? ` <span class="dir plat">Gl./Steig ${esc(l.platform)}${l.platformChanged ? " (geändert)" : ""}</span>` : ""}</div>
          <div class="chips">${chip(l)}<span class="dir">Richtung ${esc(l.dest)}</span> ${doneHtml(l, "dp") || delayHtml(l.depPlan, l.depDelay, l.rt, legCancelled(l))}</div>
          <div class="dir">an ${esc(l.to)} ${timeHtml(l.arrPlan, l.arrReal, l.arrDelay, l.rt)}${dbHtml(dbFor(l, "ar"), l.arrReal, l.cancelled)} ${doneHtml(l, "ar")}</div>
@@ -3122,7 +3108,9 @@ function renderHero(v, ctx, nav){
   const mins = diffMin(c.depReal, new Date());
   let cd = "";
   const gone = dbDone(c.firstVehicle, "dp");
-  if (gone) cd = ` · abgefahren ${fmt(gone)}`;
+  const toGo = diffMin(c.arrReal, new Date());
+  if ((gone || mins < 0) && toGo > 0) cd = ` · unterwegs, Ankunft in ${toGo} min`;
+  else if (gone) cd = ` · abgefahren ${fmt(gone)}`;
   else if (mins >= 0 && mins < 180 && sameDay(c.depReal, new Date())) cd = mins === 0 ? " · Abfahrt jetzt" : ` · Abfahrt in ${mins} min`;
   const navHtml = `<div class="nav"><button type="button" data-nav="-1"${nav && nav.prev ? "" : " disabled"}>◀ Früher</button><button type="button" data-nav="1"${nav && nav.next ? "" : " disabled"}>Später ▶</button></div>`;
   el.innerHTML = `<div class="tagrow"><div class="tag">${c.custom ? "Eigene Auswahl" : "Beste Verbindung"}${cd}</div>${navHtml}</div>
@@ -3189,7 +3177,7 @@ function renderGantt(conns, best, ctx, viewChanged){
   s += `</svg>`; fixed += `</svg>`;
   box.innerHTML = `<div class="gwrap"><div class="gfix">${fixed}</div><div class="gscroll" id="gscroll">${s}</div></div>
     <div class="ghint">Seitlich wischen, um den Zeitstrahl zu verschieben.</div>
-    <div class="legend"><span><i style="background:var(--s2)"></i>S-Bahn</span><span><i style="background:var(--bus)"></i>Regionalbus</span><span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 3px,transparent 3px 6px)"></i>Fußweg</span><span><i style="background:var(--bad);height:3px"></i>Verspätung</span><span><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i>beste Verbindung</span></div>`;
+    <div class="legend"><span><i style="background:var(--s2)"></i>S-Bahn</span><span><i style="background:var(--bus)"></i>Regionalbus</span><span><i style="background:repeating-linear-gradient(90deg,var(--walk) 0 3px,transparent 3px 6px)"></i>${WALK}</span><span><i style="background:var(--bad);height:3px"></i>Verspätung</span><span><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i>beste Verbindung</span></div>`;
   const sc = $("gscroll");
   if (keepX != null) sc.scrollLeft = keepX;
   else if (best) sc.scrollLeft = Math.max(0, x(Math.min(+best.depReal, +now > tMin ? +now : Infinity)) - sc.clientWidth / 3);

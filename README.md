@@ -28,7 +28,7 @@ Die Seite läuft in Safari auf iPhone und iPad, aber auch in jedem anderen Brows
 Oben legst du fest, wohin es geht und wann du losfahren oder ankommen möchtest:
 
 - **Zur Schule** fährt vom Start zum Ziel, **Nach Hause** in die Gegenrichtung. Die Beschriftung hängt von der [Art des Wegs](#einstellungen) ab (Schulweg, Arbeitsweg oder Pendeln). Die Seite wählt die Richtung beim Öffnen selbst: Mo–Fr bis 10 Uhr „Zur Schule“, danach „Nach Hause“. Am Wochenende gilt „Zur Schule“ nur von 4 bis 10 Uhr.
-- **Jetzt** zeigt die nächsten Verbindungen ab sofort. **Schulbeginn** und **Schulende** zeigen die Verbindungen für den nächsten Schultag (Vorgaben 7:55 und 12:45 Uhr, einstellbar).
+- **Jetzt** zeigt die nächsten Verbindungen ab sofort, dazu Fahrten, die gerade unterwegs sind. Die angezeigte beste Verbindung bleibt nach der Abfahrt bis zur Ankunft stehen („unterwegs, Ankunft in … min“); mit **Später** wechselst du zur nächsten Fahrt. **Schulbeginn** und **Schulende** zeigen die Verbindungen für den nächsten Schultag (Vorgaben 7:55 und 12:45 Uhr, einstellbar).
 
 Mit **Aktualisieren** lädst du die Daten sofort neu. Sonst aktualisiert sich die Seite jede Minute, solange sie offen ist.
 
@@ -42,7 +42,7 @@ Verspätungen erkennst du an der Farbe: Die tatsächliche Zeit steht in Rot, die
 
 Der farbige senkrechte Balken neben den Abfahrtszeiten zeigt den Fortschritt: Bist du gerade unterwegs, wandert ein Punkt auf dem Balken mit und markiert, wie viel der Fahrzeit schon verstrichen ist. Der zurückgelegte Teil wird blasser dargestellt.
 
-Ein Tipp auf die Umstiegszeit klappt den Umsteigeplan auf: Aussteigen, Fußweg, Einsteigen und Puffer, jeweils mit einem Symbol davor.
+Ein Tipp auf die Umstiegszeit klappt eine Karte des Umstiegs auf. Fußwege sind überall mit einem Fußgänger-Symbol und ihrer Dauer markiert.
 
 ### 3. Alle Verbindungen vergleichen
 
@@ -67,7 +67,7 @@ Der Tab **Zeitplan** stellt dieselben Fahrten als Zeitstrahl dar. So erkennst du
 - **Anschlusswahl:** weitere und spätere Anschlüsse je Umstieg als Auswahlfeld.
 - **Ausfälle:** entfallene Fahrten aus den Abfahrtstafeln der Einstiegshalte.
 - **Umstiegsprüfung:** Die Seite warnt, wenn ein Anschluss knapp ist oder verpasst würde.
-- **Umsteigeplan:** aufklappbar, mit Symbolen für Aussteigen, Fußweg, Einsteigen und Puffer; Bus- und Bahnlinien mit Richtungspfeilen und Gleisen, Fußwege mit Entfernung.
+- **Umsteigeplan:** Umstiegszeit mit Fußweg und Puffer, aufklappbare Karte des Umstiegs; Bus- und Bahnlinien mit Richtungspfeilen und Gleisen, Fußwege mit Entfernung.
 - **Fortschrittsanzeige:** Ein mitlaufender Punkt auf dem Linienbalken zeigt, wie weit die aktuelle Fahrt schon ist.
 - **Abgefahren/angekommen (S-Bahn):** Mit eingerichtetem DB-Vergleich steht bei S-Bahnen „abgefahren“ bzw. „angekommen“ mit der tatsächlichen Zeit, sobald die DB das meldet. Der Fortschrittspunkt nutzt dann diese Zeiten statt der Prognose.
 - **Schulweg, Arbeitsweg oder Pendeln:** Die Art des Wegs bestimmt die Beschriftung der Buttons („Zur Schule“/„Nach Hause“, „Zur Arbeit“/„Nach Hause“ oder „Hin“/„Zurück“).
